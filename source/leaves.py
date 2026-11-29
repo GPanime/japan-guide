@@ -20,6 +20,7 @@ import datetime as _dt
 import re as _re
 
 YEAR = 2026
+LANG = "en"   # set by build_site.py: "en" or "zh" (dates and labels below follow it)
 CHECKED = "Nov 23, 2026"
 START, END = "11/1", "12/20"          # the chart's date range
 
@@ -149,12 +150,13 @@ def day(s):
 
 
 def fmt(d):
-    return f"{d.strftime('%b')} {d.day}"
+    return f"{d.month}月{d.day}日" if LANG == "zh" else f"{d.strftime('%b')} {d.day}"
 
 
 def fmt_range(a, b):
     if a == b: return fmt(a)
-    return f"{fmt(a)}-{b.day}" if a.month == b.month else f"{fmt(a)}-{fmt(b)}"
+    if a.month == b.month: return f"{fmt(a)}-{b.day}" + ("日" if LANG == "zh" else "")
+    return f"{fmt(a)}-{fmt(b)}"
 
 
 STAY_TITLE = {"nara": "Days we could go from"}   # legend wording for the shaded days, when "our stay" doesn't fit
@@ -172,13 +174,16 @@ def tenki_range(s):
     m = _re.fullmatch(r"(\d+)/(\d+)～", s)
     if m:   # a single start date ("from Nov 13"): drawn as ten days
         a = _dt.date(YEAR, int(m[1]), int(m[2]))
-        return a, a + _dt.timedelta(days=9), f"from {fmt(a)}"
+        return a, a + _dt.timedelta(days=9), (f"{fmt(a)}起" if LANG == "zh" else f"from {fmt(a)}")
     parts = _re.findall(r"(\d+)月(上旬|中旬|下旬)", s)
     if not parts: return None
     (m1, p1), (m2, p2) = parts[0], parts[-1]
     a = _dt.date(YEAR, int(m1), _PART[p1][1])
     b = _dt.date(YEAR, int(m2), _PART[p2][2] or _last(int(m2)))
     mon = lambda mm: _dt.date(YEAR, int(mm), 1).strftime("%b")
+    if LANG == "zh":
+        l1, l2 = f"{int(m1)}月{p1}", f"{int(m2)}月{p2}"
+        return a, b, l1 if (m1, p1) == (m2, p2) else f"{l1}-{l2}"
     l1, l2 = f"{_PART[p1][0]} {mon(m1)}", f"{_PART[p2][0]} {mon(m2)}"
     return a, b, l1 if (m1, p1) == (m2, p2) else f"{l1}-{l2}"
 
@@ -193,8 +198,9 @@ def window(spot):
 
 def status(peak, fall, a, b):
     """What the leaves look like during the days a..b (dates). Returns (css class, label)."""
-    if b < peak: return "early", "still colouring"
-    if a >= fall: return "late", "leaves falling"
-    if peak > a: return "peak", f"peak from {fmt(peak)}"
-    if fall <= b: return "peak", f"peak, falling from {fmt(fall)}"
-    return "peak", "at peak"
+    zh = LANG == "zh"
+    if b < peak: return "early", ("还在变色" if zh else "still colouring")
+    if a >= fall: return "late", ("已经落叶" if zh else "leaves falling")
+    if peak > a: return "peak", (f"{fmt(peak)}起最佳" if zh else f"peak from {fmt(peak)}")
+    if fall <= b: return "peak", (f"最佳，{fmt(fall)}起开始落叶" if zh else f"peak, falling from {fmt(fall)}")
+    return "peak", ("正当最佳" if zh else "at peak")

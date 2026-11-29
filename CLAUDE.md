@@ -5,14 +5,14 @@ This repo is a travel guide web page, live at **https://japan.zhunior.com** (Git
 ## The loop for every change
 1. Edit content in `source/data.py` (places, stops, hotels), or the page in `source/build_site.py` / `source/common.py` / `source/styles.py`.
 2. Bump `VERSION`, `VDATE` and `CHANGELOG` in `source/build_site.py`: x.y for content or features, x.y.z for fixes.
-3. `python3 source/build_site.py`, which regenerates `index.html`. Never edit `index.html` by hand. The build needs the page password (it locks the page): put it in `source/.guide_password` (git-ignored) or `GUIDE_PASSWORD`. The password is in the Claude Project doc `claude/guide-handbook.md`; ask the user if you can't find it. Never commit it.
+3. `python3 source/build_site.py`, which regenerates `index.html` and the Chinese `zh.html`. Never edit either by hand. New or changed English text needs its Chinese in `source/zh.py`: the build stops and lists what's missing in `source/out/zh-missing.txt`. The build needs the page password (it locks the page): put it in `source/.guide_password` (git-ignored) or `GUIDE_PASSWORD`. The password is in the Claude Project doc `claude/guide-handbook.md`; ask the user if you can't find it. Never commit it.
 4. `python3 source/test_site.py`. Everything must pass. Look at `source/out/test/*.png`, and check the drawn map whenever places change.
-5. Commit the source and `index.html` together, then push to `main`. Then verify the live footer shows the new version: `python3 source/test_site.py https://japan.zhunior.com/`.
+5. Commit the source, `index.html` and `zh.html` together, then push to `main`. Then verify the live footer shows the new version: `python3 source/test_site.py https://japan.zhunior.com/`.
 6. Tell the user the new version number and what changed.
 
 ## Content rules
 - Use the user's own words for descriptions. Don't invent experiences. Use plain, short sentences.
-- No long dashes (the em dash, or a spaced en dash) anywhere on the page. Ranges use a plain hyphen ("Nov 16-20").
+- No long dashes (the em dash, or a spaced en dash) anywhere on the page, in English or Chinese (no ——). Ranges use a plain hyphen ("Nov 16-20").
 - No personal names on the page (the build checks this).
 - Get coordinates from the Maps link's `!3d<lat>!4d<lon>`, not from `@lat,lon`.
 - Check practical facts before publishing (closures, closing days, reservations, seasonal hours) and give the user sources.

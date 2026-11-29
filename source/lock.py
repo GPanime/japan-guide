@@ -33,12 +33,32 @@ def _b64(b):
     return base64.b64encode(b).decode()
 
 
-def lock(html, pw, head_meta):
+ZH_SHELL = [   # the lock screen in Chinese, for zh.html
+    ('<html lang="en">', '<html lang="zh-Hans">'),
+    ("<h1>Japan Trip Guide</h1>", "<h1>日本旅行指南</h1>"),
+    ("This guide is private. Enter the password to open it.", "这份指南是私人的。输入密码打开。"),
+    ('placeholder="Password" aria-label="Password"', 'placeholder="密码" aria-label="密码"'),
+    ("Remember this device for __DAYS__ days", "在这台设备上记住__DAYS__天"),
+    ("Open the guide", "打开指南"),
+    ("This guide needs JavaScript turned on to open.", "需要开启JavaScript才能打开这份指南。"),
+    ('"This browser is too old to open the guide. Please update it, or try Chrome or Safari."', '"这个浏览器太旧，打不开指南。请更新，或换用Chrome或Safari。"'),
+    ('"Too many wrong passwords. Try again in " + (m ? m + " min " : "") + sec + " s."', '"密码错误次数太多。请在" + (m ? m + "分" : "") + sec + "秒后再试。"'),
+    ('"That password didn\'t work." + (left <= 3 ? " " + left + (left == 1 ? " try" : " tries") + " left." : " Try again.")',
+     '"密码不对。" + (left <= 3 ? "还可以试" + left + "次。" : "请再试一次。")'),
+]
+
+
+def lock(html, pw, head_meta, lang="en"):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     key = hashlib.pbkdf2_hmac("sha256", pw.encode(), SALT, ITER, dklen=32)
     iv = os.urandom(12)
     ct = AESGCM(key).encrypt(iv, gzip.compress(html.encode(), 9), None)
-    return SHELL.replace("__META__", head_meta).replace("__SALT__", _b64(SALT)).replace("__ITER__", str(ITER)) \
+    shell = SHELL
+    if lang == "zh":
+        for a, b in ZH_SHELL:
+            assert a in shell, f"lock screen text changed, update ZH_SHELL: {a}"
+            shell = shell.replace(a, b)
+    return shell.replace("__META__", head_meta).replace("__SALT__", _b64(SALT)).replace("__ITER__", str(ITER)) \
         .replace("__IV__", _b64(iv)).replace("__CT__", _b64(ct)).replace("__DAYS__", str(REMEMBER_DAYS)) \
         .replace("__TRIES__", str(MAX_TRIES)).replace("__LOCKMIN__", str(LOCKOUT_MINUTES))
 

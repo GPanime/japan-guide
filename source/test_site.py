@@ -24,6 +24,8 @@ from data import CITIES
 import lock
 URL = sys.argv[1] if len(sys.argv) > 1 else "file://" + os.path.join(os.path.dirname(HERE), "index.html")   # the locked page
 PLAIN = "file://" + os.path.join(os.path.dirname(HERE), "index-plain.html")   # the same page before locking (built locally)
+ZH_URL = (URL.rsplit("/", 1)[0] + "/zh.html") if not URL.startswith("file://") else "file://" + os.path.join(os.path.dirname(HERE), "zh.html")   # the Chinese page
+ZH_PLAIN = "file://" + os.path.join(os.path.dirname(HERE), "zh-plain.html")
 PW = lock.password()
 SHOTS = os.path.join(HERE, "out", "test")
 os.makedirs(SHOTS, exist_ok=True)
@@ -82,11 +84,26 @@ with sync_playwright() as pw:
     check(not pg.is_disabled("#pw"), "the form opens again when the lockout ends")
     ctx.close()
 
-    print("Without JavaScript (tabs and filters must still work, checked on the page before locking):")
+    print("Chinese page (zh.html):")
+    ctx = b.new_context(viewport={"width": 1280, "height": 900})
+    pg = ctx.new_page()
+    pg.goto(ZH_URL + "#jp-city-kyoto", wait_until="domcontentloaded"); pg.wait_for_timeout(500)
+    check(pg.query_selector("#lock") is not None and "密码" in pg.inner_text("body"), "the Chinese page opens on a Chinese password screen")
+    pg.fill("#pw", PW); pg.click("#go"); pg.wait_for_timeout(3000)
+    check(pg.query_selector("#jp26") is not None and shown(pg) == ["kyoto"], "the right password opens the Chinese guide on the linked tab")
+    check(pg.evaluate("document.documentElement.lang") == "zh-Hans" and "京都" in pg.inner_text("#jp-city-kyoto h1"), "the Chinese page is in Chinese")
+    en = pg.query_selector(".langbtn")
+    check(en is not None and en.inner_text() == "EN", "the Chinese page has an EN button")
+    ctx.close()
+
+    print("Without JavaScript (tabs and filters must still work, checked on the pages before locking):")
     pg = b.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False).new_page()
-    for c in CITIES:
+    pg.goto(PLAIN); pg.wait_for_timeout(300)
+    zb = pg.query_selector(".langbtn")
+    check(zb is not None and zb.get_attribute("href") == "zh.html", "the English page links to the Chinese page without JavaScript")
+    for plain, c in [(PLAIN, c) for c in CITIES] + [(ZH_PLAIN, c) for c in CITIES]:
         k = c["key"]
-        pg.goto(PLAIN + f"#jp-city-{k}"); pg.wait_for_timeout(300)
+        pg.goto(plain + f"#jp-city-{k}"); pg.wait_for_timeout(300)
         check(shown(pg) == [k], f"{k}: tab shows only its own section")
         check(visible_cards(pg, k) == len(c["places"]), f"{k}: all {len(c['places'])} cards visible")
         cat = pg.query_selector(f"#jp-city-{k} label[for^='{k}-jc-']:not([for='{k}-jc-all'])")

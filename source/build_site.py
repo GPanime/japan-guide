@@ -1,9 +1,10 @@
-"""Builds the travel guide web page.
+"""Builds the travel guide web page, in English and Simplified Chinese.
 
     python3 source/build_site.py
 
 Writes:
   index.html                          the live page (GitHub Pages serves it at japan.zhunior.com)
+  zh.html                             the same page in Chinese (source/i18n.py, text in source/zh.py)
   source/out/squarespace-v<VER>.html  the older Squarespace Code Block variant (no JavaScript), kept for reference
 
 How the page works (details in docs/GUIDE.md):
@@ -18,6 +19,8 @@ from data import PHOTOS, BOOKED
 from common import CATS, CITIES, LATER, TAGS, ICONS, ART, PIN, CAM, HEART, build_map, esc, tag_html, photos
 import styles  # base stylesheet, scoped under #jp26
 import leaves as LV  # autumn leaves forecast (source/leaves.py)
+import i18n as I  # English and Chinese pages (source/i18n.py, translations in source/zh.py)
+from i18n import L, T, zdate
 
 R = "#jp26"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,11 +75,11 @@ def photo_box(city, i, p):
     k = city["key"]; back = f"#jp-{k}-p-{i}"
     src = f" · {photo_src(label, url, 'phsrc')}" if url else ""
     n = len(bases)
-    imgs = "".join(f'<img src="{big(b)}" alt="{esc(p[1])}{f", photo {j + 1} of {n}" if n > 1 else ""}" loading="lazy">' for j, b in enumerate(bases))
-    more = f" · {n} photos" if n > 1 else ""
+    imgs = "".join(f'<img src="{big(b)}" alt="{esc(T(p[1]))}{L(f", photo {j + 1} of {n}", f"，第{j + 1}张，共{n}张") if n > 1 else ""}" loading="lazy">' for j, b in enumerate(bases))
+    more = L(f" · {n} photos", f" · {n}张照片") if n > 1 else ""
     return (f'<div class="phbox{" multi" if n > 1 else ""}" id="jp-{k}-ph-{i}"><a class="phclose" href="{back}" aria-label="Close photo"></a>'
             f'<div class="phstrip">{imgs}</div>'
-            f'<p>{esc(p[1])}{more}{src} · <a href="{back}">Close</a></p></div>')
+            f'<p>{esc(T(p[1]))}{more}{src} · <a href="{back}">{L("Close", "关闭")}</a></p></div>')
 
 
 def videos_box(city):
@@ -85,11 +88,11 @@ def videos_box(city):
     if not vids: return ""
     k = city["key"]
     # Only say the card photos come from the videos when some of this stop's photos really do.
-    fromvids = " · the photos on the cards come from them" if any(not isinstance(v, (str, list)) and v[2] == f"#jp-{k}-videos" for v in PHOTOS.get(k, {}).values()) else ""
+    fromvids = L(" · the photos on the cards come from them", " · 卡片上的照片也来自这些视频") if any(not isinstance(v, (str, list)) and v[2] == f"#jp-{k}-videos" for v in PHOTOS.get(k, {}).values()) else ""
     items = "".join(f'<a class="vid" href="https://www.youtube.com/watch?v={vid}" {EXT}><img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="" loading="lazy">'
                     f'<span><b>{esc(title)} ↗</b><small>{esc(note)}</small></span></a>' for title, note, vid in vids)
     return (f'<section class="vids" id="jp-{k}-videos"><div class="vidhead"><h2>Videos that inspired this list</h2>'
-            f'<span>handy to watch before a day out{fromvids}</span></div><div class="vidgrid">{items}</div></section>')
+            f'<span>{L("handy to watch before a day out", "出门前可以先看看")}{fromvids}</span></div><div class="vidgrid">{items}</div></section>')
 
 
 def reservations_box(city):
@@ -109,7 +112,7 @@ def card(city, i, p, view):
     if ph:
         bases = ph[0]
         count = f'<span class="phn">1 / {len(bases)}</span>' if len(bases) > 1 else ""
-        ph_h = (f'<div class="ph"><a href="#jp-{city["key"]}-ph-{i}" aria-label="Enlarge photo of {esc(name)}"><img src="{bases[0]}-800.webp" alt="{esc(name)}" loading="lazy"></a>'
+        ph_h = (f'<div class="ph"><a href="#jp-{city["key"]}-ph-{i}" aria-label="{L("Enlarge photo of ", "放大照片：")}{esc(T(name))}"><img src="{bases[0]}-800.webp" alt="{esc(T(name))}" loading="lazy"></a>'
                 f'{count}{photo_src(ph[1], ph[2], "phsrc")}</div>')
     booked = BOOKED.get(city["key"], {}).get(name)
     shown_tags = [t for t in tags if t != "Autumn leaves" and not (booked and t == "Book ahead")]
@@ -120,7 +123,7 @@ def card(city, i, p, view):
   <div class="cbody">
     <h3>{esc(name)}</h3>
     {book_h}
-    <div class="meta"><span class="catlbl">{c['title']} · </span>{esc(area)} <span class="dot">•</span> {esc(km)}</div>
+    <div class="meta"><span class="catlbl">{T(c['title'])} · </span>{esc(area)} <span class="dot">•</span> {esc(km)}</div>
     {f'<div class="tags">{tags_h}</div>' if tags_h else ''}
     <p>{esc(desc)}</p>
     {leaves_line(city, name)}
@@ -152,16 +155,17 @@ def lv_text(sp, about=""):
     name, p, f, t = sp
     tr = LV.tenki_range(t)
     parts = []
-    if p: parts.append(f"peak from {about}{LV.fmt(LV.day(p))}, falling from {about}{LV.fmt(LV.day(f))} (Weathernews)")
+    if p: parts.append(L(f"peak from {about}{LV.fmt(LV.day(p))}, falling from {about}{LV.fmt(LV.day(f))} (Weathernews)",
+                         f"{LV.fmt(LV.day(p))}起最佳，{LV.fmt(LV.day(f))}起开始落叶（Weathernews）"))
     if tr: parts.append(f"tenki.jp: {tr[2]}")
-    return "; ".join(parts)
+    return L("; ", "；").join(parts)
 
 
 def leaves_line(city, name):
     """A short forecast note on a card, only where leaves.NOTES has one (timing very different from the area)."""
     note = LV.NOTES.get(city["key"], {}).get(name)
     if not note: return ""
-    return f'<div class="lvcard"><span class="bi i-leaf"></span><div><span class="lvt">Leaves: </span>{esc(note)}</div></div>'
+    return f'<div class="lvcard"><span class="bi i-leaf"></span><div><span class="lvt">{L("Leaves: ", "红叶：")}</span>{esc(note)}</div></div>'
 
 
 def leaves_panel(city):
@@ -172,10 +176,10 @@ def leaves_panel(city):
     one = timedelta(days=1)
     grid = "".join(f'<i class="lvgrid" style="left:{lv_pct(LV.day(t)):.2f}%"></i>' for t in ("11/10", "11/20", "11/30", "12/10"))
     bands = "".join(f'<i class="lvband" style="left:{lv_pct(a):.2f}%;width:{lv_pct(b + one) - lv_pct(a):.2f}%"></i>' for _, a, b in stays)
-    blabels = "".join(f'<span class="lvbl" style="left:{(lv_pct(a) + lv_pct(b + one)) / 2:.2f}%;top:{0 if i % 2 == 0 else 14}px">{esc(lbl)}</span>'
+    blabels = "".join(f'<span class="lvbl" style="left:{(lv_pct(a) + lv_pct(b + one)) / 2:.2f}%;top:{0 if i % 2 == 0 else 14}px">{esc(T(lbl))}</span>'
                       for i, (lbl, a, b) in enumerate(stays))
     ticks = "".join(f'<span style="left:{lv_pct(LV.day(t)):.2f}%">{lbl}</span>'
-                    for t, lbl in (("11/10", "Nov 10"), ("11/20", "Nov 20"), ("11/30", "Nov 30"), ("12/10", "Dec 10")))
+                    for t, lbl in (("11/10", L("Nov 10", "11/10")), ("11/20", L("Nov 20", "11/20")), ("11/30", L("Nov 30", "11/30")), ("12/10", L("Dec 10", "12/10"))))
     rows = []
     has = {"wn": False, "tk": False}
     for name in LV.SHOW[k]:
@@ -186,7 +190,7 @@ def leaves_panel(city):
         if p: dates.append(LV.fmt_range(LV.day(p), LV.day(f)))
         if tr: dates.append(f"tenki.jp {tr[2]}")
         peak, fall = LV.window(sp)
-        tip = (f"{name}: {lv_text(sp)}. " + " ".join(f"{lbl}: {LV.status(peak, fall, a, b)[1]}." for lbl, a, b in stays))
+        tip = (f"{T(name)}{L(': ', '：')}{lv_text(sp)}{L('. ', '。')}" + L(" ", "").join(f"{T(lbl)}{L(': ', '：')}{LV.status(peak, fall, a, b)[1]}{L('.', '。')}" for lbl, a, b in stays))
         bars = ""
         if p:
             has["wn"] = True
@@ -194,19 +198,19 @@ def leaves_panel(city):
         if tr:
             has["tk"] = True
             bars += f'<i class="lvtk" style="left:{lv_pct(tr[0]):.2f}%;width:{max(lv_pct(tr[1] + one) - lv_pct(tr[0]), 1.5):.2f}%"></i>'
-        rows.append(f'<div class="lvrow" role="listitem" tabindex="0"><div class="lvname"><b>{esc(name)}</b><small>{esc(" · ".join(dates))}</small></div>'
+        rows.append(f'<div class="lvrow" role="listitem" tabindex="0"><div class="lvname"><b>{esc(T(name))}</b><small>{esc(" · ".join(dates))}</small></div>'
                     f'<div class="lvtrack">{bars}<span class="lvtip">{esc(tip)}</span></div></div>')
-    stay_txt = " · ".join(f"{lbl}: {LV.fmt_range(a, b)}" for lbl, a, b in stays)
-    if k in LV.STAY_TITLE: stay_txt = f"{LV.STAY_TITLE[k]} {stay_txt}"
+    stay_txt = " · ".join(f"{T(lbl)}{L(': ', '：')}{LV.fmt_range(a, b)}" for lbl, a, b in stays)
+    if k in LV.STAY_TITLE: stay_txt = f"{T(LV.STAY_TITLE[k])} {stay_txt}"
     legend = ""
     if has["wn"]: legend += '<span><i class="sw sw-bar"></i>Weathernews: peak until leaves start to fall</span>'
     if has["tk"]: legend += '<span><i class="sw sw-tk"></i>tenki.jp: peak period</span>'
     srcs = " · ".join(f'<a href="{esc(u)}" {EXT}>{esc(t)}</a>' for t, u in LV.SOURCES)
     return f'''<section class="leaves" id="jp-{k}-leaves">
     <div class="lvtxt"><div class="lvjp">紅葉</div><h2>Autumn leaves forecast</h2>
-      <p class="lvverdict">{esc(LV.VERDICT[k])}</p>
-      <p class="lvnote">Places that peak much earlier or later say so on their card. Checked {LV.CHECKED}.</p>
-      <p class="lvsrc">Sources: {srcs}</p></div>
+      <p class="lvverdict">{esc(T(LV.VERDICT[k]))}</p>
+      <p class="lvnote">{L(f"Places that peak much earlier or later say so on their card. Checked {LV.CHECKED}.", f"最佳时间明显更早或更晚的地方，会在各自的卡片上注明。{zdate(LV.CHECKED)}查询。")}</p>
+      <p class="lvsrc">{L("Sources: ", "来源：")}{srcs}</p></div>
     <div class="lvwrap"><div class="lvchart">
       <div class="lvbands" aria-hidden="true">{grid}{bands}</div>
       <div class="lvhead" aria-hidden="true"><span></span><div class="lvtrack">{blabels}</div></div>
@@ -227,7 +231,7 @@ def by_type(city):
         cards = "\n".join(card(city, i, p, "p") for i, p in items)
         out.append(f'''<section class="sec" data-cat-sec="{key}" style="--c:{c['color']};--t:{c['tint']}">
   <div class="sechead"><div class="secicon">{icon}</div>
-    <div><div class="jp">{c['jp']}</div><h2>{city.get('titles', {}).get(key, c['title'])}</h2><p class="lead">{esc(city['leads'].get(key, ''))}</p></div></div>
+    <div><div class="jp">{c['jp']}</div><h2>{T(city.get('titles', {}).get(key, c['title']))}</h2><p class="lead">{esc(city['leads'].get(key, ''))}</p></div></div>
   <div class="grid">{cards}</div>
 </section>''')
     return "\n".join(out), [[p for p in city["places"] if p[0] == k] for k in CATS if any(p[0] == k for p in city["places"])]
@@ -239,7 +243,7 @@ def area_panel(city):
     rows = []
     for name, dist, names in city["areas"]:
         chips = "".join(
-            f'<a class="achip {pcls_for(num[idx[n]])}" data-pin="{idx[n]}" href="#jp-{city["key"]}-p-{idx[n]}" style="--c:{CATS[num[idx[n]][0]]["color"]}"><b>{idx[n]}</b>{esc(n)}</a>'
+            f'<a class="achip {pcls_for(num[idx[n]])}" data-pin="{idx[n]}" href="#jp-{city["key"]}-p-{idx[n]}" style="--c:{CATS[num[idx[n]][0]]["color"]}"><b>{idx[n]}</b>{esc(T(n))}</a>'
             for n in names)
         rows.append(f'<div class="arow"><div class="aname">{esc(name)}<span>{esc(dist)}</span></div><div class="achips">{chips}</div></div>')
     return (f'<details class="areas"><summary>Pick by area <span>places close together, to combine in one outing</span></summary>'
@@ -258,7 +262,7 @@ def by_area(city):
         cards = "\n".join(card(city, idx[n], num[idx[n]], "a") for n in names)
         groups.append([num[idx[n]] for n in names])
         out.append(f'''<section class="sec asec">
-  <div class="ahead"><h2>{esc(name)}</h2><span>{esc(dist)} from the hotel</span></div>
+  <div class="ahead"><h2>{esc(name)}</h2><span>{L(f"{esc(dist)} from the hotel", f"距酒店{esc(dist)}")}</span></div>
   <div class="grid">{cards}</div>
 </section>''')
     return "\n".join(out), groups
@@ -294,7 +298,7 @@ def city_panel(city, nxt):
         seg = (f'<div class="seg"><input class="vh" type="radio" name="{pid("view")}" id="{pid("jv-type")}" checked><label for="{pid("jv-type")}">By type</label>'
                f'<input class="vh" type="radio" name="{pid("view")}" id="{pid("jv-area")}"><label for="{pid("jv-area")}">By area</label></div>') if has_area else ""
         present = [c for c in CATKEYS if any(card_cat(p) == c for p in P)]
-        cats = [("all", "Everything", None)] + [(c, CATS[c]["title"] if c != "food" else "Food", CATS[c]["color"]) for c in present]
+        cats = [("all", L("Everything", "全部"), None)] + [(c, T(CATS[c]["title"]) if c != "food" else L("Food", "美食"), CATS[c]["color"]) for c in present]
         cat_h = "".join(
             f'<input class="vh jc" type="radio" name="{pid("cat")}" id="{pid("jc-" + c)}"{" checked" if c == "all" else ""}>'
             f'<label class="chip" for="{pid("jc-" + c)}">{f"<i style=background:{col}></i>" if col else ""}{label}</label>' for c, label, col in cats)
@@ -303,15 +307,16 @@ def city_panel(city, nxt):
             f'<input class="vh jm" type="checkbox" id="{pid("jm-" + str(MOODS.index(m)))}"><label class="chip mood{" must" if m == "Must-go" else ""}" for="{pid("jm-" + str(MOODS.index(m)))}">'
             f'{"<span class=ti>" + HEART + "</span>" if m == "Must-go" else ""}{esc(m)}<em>{sum(1 for p in P if m in p[4])}</em></label>' for m in moods)
         controls = f'''<form class="controls" id="{pid("f")}" action="#" autocomplete="off">
-        <div class="ctrlhead"><h2>{city["planner"]}<span>pick by mood</span></h2>{seg}</div>
+        <div class="ctrlhead"><h2>{T(city["planner"])}<span>{L("pick by mood", "按心情挑选")}</span></h2>{seg}</div>
         <div class="row"><span class="rowlbl">Show</span>{cat_h}</div>
         <div class="row"><span class="rowlbl">Feeling</span>{mood_h}</div>
       </form>'''
-        status = (f'<div class="status"><span class="cnt-all">All {n} places</span><span class="cnt-some">Showing <span class="cnt"></span> of {n}</span>'
-                  f'<input type="reset" form="{pid("f")}" class="linkbtn clr" value="Clear filters"></div>')
-        empty = '<div class="empty">Nothing matches all of those at once. Untick one, or tap <b>Clear filters</b>.</div>'
+        status = (f'<div class="status"><span class="cnt-all">{L(f"All {n} places", f"共{n}个地点")}</span><span class="cnt-some">{L("Showing ", "显示 ")}<span class="cnt"></span>{L(f" of {n}", f" / {n}")}</span>'
+                  f'<input type="reset" form="{pid("f")}" class="linkbtn clr" value="{L("Clear filters", "清除筛选")}"></div>')
+        empty = L('<div class="empty">Nothing matches all of those at once. Untick one, or tap <b>Clear filters</b>.</div>',
+                  '<div class="empty">没有同时符合这些条件的地方。取消一个，或点<b>清除筛选</b>。</div>')
     else:
-        controls = f'<div class="controls"><div class="ctrlhead"><h2>{city["planner"]}<span>{n} so far</span></h2></div><p class="soonnote">{city.get("soon") or "More places are on the way as research continues."}</p></div>'
+        controls = f'<div class="controls"><div class="ctrlhead"><h2>{T(city["planner"])}<span>{L(f"{n} so far", f"目前{n}个")}</span></h2></div><p class="soonnote">{T(city.get("soon") or "More places are on the way as research continues.")}</p></div>'
         status = empty = ""
 
     num_ = {i + 1: p for i, p in enumerate(P)}
@@ -321,43 +326,45 @@ def city_panel(city, nxt):
 
     day1 = ""
     if city["day1"]:
-        todo = "".join(f'<p class="todo"><b>To do:</b> {esc(t)}</p><a class="btn" style="--c:#D9483B" href="{esc(u)}" {EXT}>{esc(lbl)} →</a>'
+        todo = "".join(f'<p class="todo"><b>{L("To do:", "待办：")}</b> {esc(T(t))}</p><a class="btn" style="--c:#D9483B" href="{esc(u)}" {EXT}>{esc(T(lbl))} →</a>'
                        for t, lbl, u in city.get("todo", []))   # reminders with a link, e.g. a ticket to buy before a travel day
-        day1 = f'<div class="box dark"><h3>{city["day1"][0]}</h3><p>{esc(city["day1"][1])}</p>{todo}</div>'
+        day1 = f'<div class="box dark"><h3>{T(city["day1"][0])}</h3><p>{esc(T(city["day1"][1]))}</p>{todo}</div>'
     how = ""
     if city["stop"] == 1:
-        how = ('<div class="box how"><h3>How this works</h3><p>Nothing here is planned by the hour. Each day, pick from the options by mood, '
-               'energy and weather. Filter below, tap <b>Open in Maps</b> for directions, or <b>Photos</b> to see what a place looks like.</p></div>')
+        how = L('<div class="box how"><h3>How this works</h3><p>Nothing here is planned by the hour. Each day, pick from the options by mood, '
+                'energy and weather. Filter below, tap <b>Open in Maps</b> for directions, or <b>Photos</b> to see what a place looks like.</p></div>',
+                '<div class="box how"><h3>怎么用</h3><p>这里没有按小时排的行程。每天根据心情、体力和天气从选项里挑。'
+                '可以在下面筛选，点<b>在地图中打开</b>看路线，点<b>照片</b>看看地方长什么样。</p></div>')
     if city.get("hotel2"):
-        hotel_boxes = (f'<div class="box"><h3>Hotel 1 · {city["dates"]}</h3><p>{esc(city["hotel_name"])}, {esc(city["hotel_note"])}.</p>'
+        hotel_boxes = (f'<div class="box"><h3>{L("Hotel 1", "酒店1")} · {T(city["dates"])}</h3><p>{esc(T(city["hotel_name"]))}{L(", ", "，")}{esc(T(city["hotel_note"]))}{L(".", "。")}</p>'
                        f'<a class="btn" style="--c:#3A2E2A" href="{esc(city["hotel"]["maps"])}" {EXT}><span class="bi i-pin"></span>Open in Maps</a></div>'
-                       f'<div class="box"><h3>Hotel 2 · {city["hotel2_dates"]}</h3><p>{esc(city["hotel2_name"])}, {esc(city["hotel2_note"])}.</p>'
+                       f'<div class="box"><h3>{L("Hotel 2", "酒店2")} · {T(city["hotel2_dates"])}</h3><p>{esc(T(city["hotel2_name"]))}{L(", ", "，")}{esc(T(city["hotel2_note"]))}{L(".", "。")}</p>'
                        f'<a class="btn" style="--c:#3A2E2A" href="{esc(city["hotel2"]["maps"])}" {EXT}><span class="bi i-pin"></span>Open in Maps</a></div>')
     else:
-        hotel_boxes = (f'<div class="box"><h3>{city.get("hotel_box_title") or "Home base · " + city["nights"]}</h3><p>{esc(city["hotel_name"])}, {esc(city["hotel_note"])}.</p>'
+        hotel_boxes = (f'<div class="box"><h3>{T(city.get("hotel_box_title")) or L("Home base · ", "住处 · ") + T(city["nights"])}</h3><p>{esc(T(city["hotel_name"]))}{L(", ", "，")}{esc(T(city["hotel_note"]))}{L(".", "。")}</p>'
                        f'<a class="btn" style="--c:#3A2E2A" href="{esc(city["hotel"]["maps"])}" {EXT}><span class="bi i-pin"></span>Open in Maps</a></div>')
     basics_cls = "basics" if (how or city.get("hotel2")) else "basics two"
     nxt_h = ""
     if city.get("next_back"):
         b = city["next_back"]
-        nxt_h = f'<a class="nextstop" href="#jp-city-{b[0]}">Next stop: <b>{b[1]}</b> <span>{b[2]} →</span></a>'
+        nxt_h = f'<a class="nextstop" href="#jp-city-{b[0]}">{L("Next stop: ", "下一站：")}<b>{T(b[1])}</b> <span>{T(b[2])} →</span></a>'
     elif nxt and nxt.get("optional"):
         after = CITIES[CITIES.index(nxt) + 1]
-        nxt_h = (f'<a class="nextstop" href="#jp-city-{after["key"]}">Next stop: <b>{after["name"]}</b> <span>{after["dates"]} →</span></a>'
-                 f'<a class="nextstop opt" href="#jp-city-{nxt["key"]}">{nxt.get("maybe_label", "Maybe on the way")}: <b>{nxt["name"]}</b> <span>{nxt.get("tabdates", "optional stop").lower()} →</span></a>')
+        nxt_h = (f'<a class="nextstop" href="#jp-city-{after["key"]}">{L("Next stop: ", "下一站：")}<b>{T(after["name"])}</b> <span>{T(after["dates"])} →</span></a>'
+                 f'<a class="nextstop opt" href="#jp-city-{nxt["key"]}">{T(nxt.get("maybe_label", "Maybe on the way"))}{L(": ", "：")}<b>{T(nxt["name"])}</b> <span>{T(nxt.get("tabdates", "optional stop").lower())} →</span></a>')
     elif nxt:
-        nxt_h = f'<a class="nextstop" href="#jp-city-{nxt["key"]}">Next stop: <b>{nxt["name"]}</b> <span>{nxt["dates"]} →</span></a>'
+        nxt_h = f'<a class="nextstop" href="#jp-city-{nxt["key"]}">{L("Next stop: ", "下一站：")}<b>{T(nxt["name"])}</b> <span>{T(nxt["dates"])} →</span></a>'
     else:
-        nxt_h = '<a class="nextstop" href="#jp-city-osaka">Back to <b>Osaka</b> <span>←</span></a>'
+        nxt_h = L('<a class="nextstop" href="#jp-city-osaka">Back to <b>Osaka</b> <span>←</span></a>', '<a class="nextstop" href="#jp-city-osaka">回到<b>大阪</b> <span>←</span></a>')
 
     html = f'''<div class="city" id="jp-city-{k}">
   <section class="hero hero-{k}">
     <div class="txt">
-      <div class="kicker">{city.get("kicker") or "Japan trip guide · stop " + str(city["stop"])}</div>
-      <h1>{city["name"]}</h1>
-      <div class="jpbig">{city["jp"]}</div>
-      <div class="sub">{city["sub"]}</div>
-      <div class="pill">{city.get("pill") or (city["dates"] + " · " + city["nights"] if not city.get("hotel2") else city["dates"] + " &amp; " + city["hotel2_dates"])}</div>
+      <div class="kicker">{T(city.get("kicker")) or L("Japan trip guide · stop ", "日本旅行指南 · 第") + str(city["stop"]) + L("", "站")}</div>
+      <h1>{T(city["name"])}</h1>
+      <div class="jpbig">{L(city["jp"], city["name"].upper())}</div>
+      <div class="sub">{T(city["sub"])}</div>
+      <div class="pill">{T(city.get("pill")) or (T(city["dates"]) + " · " + T(city["nights"]) if not city.get("hotel2") else T(city["dates"]) + L(" &amp; ", "、") + T(city["hotel2_dates"]))}</div>
     </div>
     <div class="art">{ART[city["art"]]}</div>
   </section>
@@ -378,11 +385,11 @@ def city_panel(city, nxt):
       {empty}
     </div>
     <aside class="mapcol">
-      <div class="mapbox"><input class="vh maptog" type="checkbox" id="{pid("maptog")}"><label class="maphead" for="{pid("maptog")}">{city["name"]} at a glance <span>{f"{n} places" if n else "no places yet"}</span></label>
+      <div class="mapbox"><input class="vh maptog" type="checkbox" id="{pid("maptog")}"><label class="maphead" for="{pid("maptog")}">{L(f"{city['name']} at a glance", f"{T(city['name'])}一览")} <span>{(L(f"{n} places", f"{n}个地点") if n else L("no places yet", "还没有地点"))}</span></label>
         <div class="mapbody">{map_t}{map_a}
-        <p class="mapnote">Tap a pin to jump to that place. Distances are straight-line from {"hotel 1 / hotel 2" if city.get("hotel2") else (city["hotel_name"] if city.get("optional") else "the hotel")} (★).</p>
+        <p class="mapnote">{L("Tap a pin to jump to that place. Distances are straight-line from ", "点地图上的编号跳到对应地点。距离是从")}{L("hotel 1 / hotel 2", "酒店1 / 酒店2") if city.get("hotel2") else (T(city["hotel_name"]) if city.get("optional") else L("the hotel", "酒店"))}{L(" (★).", "（★）算起的直线距离。")}</p>
         <div class="gmap" data-city="{k}" hidden><div class="gmap-head"><span class="gmap-sel"></span><a class="gmap-open" href="#" {EXT}>Open in Google Maps</a></div>
-          <iframe title="Google map of {esc(city["name"])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe title="{L("Google map of ", "谷歌地图：")}{esc(T(city["name"]))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <a class="gmap-jump" href="#" hidden>Go to this place's card ↓</a></div></div>
       </div>
     </aside>
@@ -425,9 +432,10 @@ def city_panel(city, nxt):
     return html, "\n".join(css)
 
 
-VERSION = "1.34"
-VDATE = "Nov 23, 2026"
+VERSION = "1.35"
+VDATE = "Nov 29, 2026"
 CHANGELOG = [
+    ("1.35", "Nov 29, 2026", "Simplified Chinese version of the whole guide (zh.html), with an EN / 中文 button in the top bar. Same password; temples and sights have their Chinese names."),
     ("1.34", "Nov 23, 2026", "Autumn leaves forecast checked again on Nov 23 for Kyoto, Shiga and Nara: Kyoto is at its peak now, Tōfuku-ji included."),
     ("1.33.1", "Nov 23, 2026", "Kyoto: Kiyomizu-dera's autumn light-up dates and hours (Nov 21-30)."),
     ("1.33", "Nov 21, 2026", "Shirahama: ten more places from our updated list, with photos (two public baths, a day spa, wood-fired pizza, lobster, a bakery, a cafe, a rock arch, a clothing shop). Saki-no-Yu has no fixed closing day, and Kaishu's bath-only visits skip weekends."),
@@ -491,15 +499,16 @@ def check_photos():
     assert not unused, f"photo files not used by any card (delete them or add them to PHOTOS): {unused}"
 
 
-def build():
-    check_photos()
+def render(lang):
+    """Build the page in one language. Returns (squarespace snippet, GitHub Pages page)."""
+    I.set_lang(lang); LV.LANG = lang
     panels, city_css = [], []
     for i, city in enumerate(CITIES):
         nxt = CITIES[i + 1] if i + 1 < len(CITIES) else None
         h, c = city_panel(city, nxt)
         panels.append(h); city_css.append(c)
 
-    tabs = "".join(f'<a class="tab{" opt" if c.get("optional") else ""}" href="#jp-city-{c["key"]}" data-city="{c["key"]}"><b>{c["name"]}</b><small>{c.get("tabdates", c["dates"])}</small></a>' for c in CITIES)
+    tabs = "".join(f'<a class="tab{" opt" if c.get("optional") else ""}" href="#jp-city-{c["key"]}" data-city="{c["key"]}"><b>{T(c["name"])}</b><small>{T(c.get("tabdates", c["dates"]))}</small></a>' for c in CITIES)
     tabs += "".join(f'<span class="tab off" aria-disabled="true" title="Coming soon"><b>{n}</b><small>{d}</small></span>' for n, d, *_ in LATER)
     later = "".join(f'<div class="lat" style="--c:{c}"><div class="latjp">{jp}</div><h3>{n}</h3>'
                     f'<div class="latd">{d}</div><div class="latn">{note}</div><span class="soon">Coming soon</span></div>'
@@ -507,7 +516,7 @@ def build():
 
     body = f'''
 <header class="bar"><div class="wrap">
-  <a class="brand" href="#jp-city-osaka"><i></i>Japan<span>&nbsp;2026</span></a>
+  <a class="brand" href="#jp-city-osaka"><i></i>{L("Japan", "日本")}<span>&nbsp;2026</span></a>
   <nav class="tabs" aria-label="Trip stops">{tabs}</nav>
 </div></header>
 <main class="wrap">
@@ -518,7 +527,7 @@ def build():
     <p>Options for the rest of the trip are on the way.</p>
     <div class="latgrid">{later}</div>
   </section>
-  <footer>Japan trip guide · Version {VERSION} · updated {VDATE}</footer>
+  <footer>{L(f"Japan trip guide · Version {VERSION} · updated {VDATE}", f"日本旅行指南 · 版本 {VERSION} · 更新于{zdate(VDATE)}")}</footer>
 </main>'''
     body = body.replace("<footer>", '<div class="foot">').replace("</footer>", "</div>")
     body = re.sub(r"<(/?)(header|main|nav|section|aside|article)\b", r"<\1div", body)
@@ -558,8 +567,8 @@ def build():
 {R} .areas {{ order: 3; margin-top: 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: 14px 16px; }}
 {R} .areas summary {{ font-family: var(--display); font-weight: 600; font-size: 17px; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }}
 {R} .areas summary span {{ font-family: var(--body); font-size: 13px; font-weight: 700; color: var(--muted); }}
-{R} .areas summary::after {{ content: "Show ▸"; margin-left: auto; font-family: var(--body); font-size: 13px; font-weight: 800; color: var(--accent); }}
-{R} .areas[open] summary::after {{ content: "Hide ▾"; }}
+{R} .areas summary::after {{ content: "{L("Show ▸", "展开 ▸")}"; margin-left: auto; font-family: var(--body); font-size: 13px; font-weight: 800; color: var(--accent); }}
+{R} .areas[open] summary::after {{ content: "{L("Hide ▾", "收起 ▾")}"; }}
 {R} .arows {{ display: grid; gap: 10px; margin-top: 12px; }}
 {R} .arow {{ border-top: 1.5px dashed var(--line); padding-top: 10px; }}
 {R} .aname {{ font-family: var(--display); font-weight: 600; font-size: 15px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }}
@@ -601,8 +610,8 @@ def build():
 {R} .maphead span {{ font-family: var(--body); font-size: 13px; font-weight: 700; color: var(--muted); }}
 @media (max-width: 1020px) {{
   {R} .maphead {{ cursor: pointer; }}
-  {R} .maphead::after {{ content: "Show ▸"; font-family: var(--body); font-size: 13px; font-weight: 800; color: var(--accent); margin-left: 8px; }}
-  {R} .maptog:checked + .maphead::after {{ content: "Hide ▾"; }}
+  {R} .maphead::after {{ content: "{L("Show ▸", "展开 ▸")}"; font-family: var(--body); font-size: 13px; font-weight: 800; color: var(--accent); margin-left: 8px; }}
+  {R} .maptog:checked + .maphead::after {{ content: "{L("Hide ▾", "收起 ▾")}"; }}
   {R} .mapbody {{ display: none; }}
   {R} .maptog:checked ~ .mapbody {{ display: block; }}
 }}
@@ -719,10 +728,6 @@ Changes:
 <div id="jp26">{body}</div>
 '''
     assert "<script" not in snippet
-    visible = re.sub(r"<style>.*?</style>", "", snippet, flags=re.S)
-    for bad in (r"\bPhil\b", "Sicong", "Lilian", "—", "–"):
-        assert not re.search(bad, visible), bad
-    open(os.path.join(OUTDIR, f"squarespace-v{VERSION}.html"), "w").write(snippet)
     # ---------- GitHub Pages version: same page + dark mode + Google map (needs JavaScript) ----------
     import json as _json
     jpdata = {}
@@ -751,8 +756,10 @@ html, body {{ margin: 0; background: #FFF8EE; }}
 #jp26 .bar .wrap {{ gap: 12px; }}
 #jp26 .themebtn {{ flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 12px;
   font-family: var(--display); font-weight: 500; font-size: 14px; cursor: pointer; }}
-#jp26 .themebtn:hover {{ border-color: var(--muted); }}
-@media (max-width: 680px) {{ #jp26 .themebtn {{ font-size: 12.5px; padding: 5px 10px; }} }}
+#jp26 .themebtn:hover, #jp26 .langbtn:hover {{ border-color: var(--muted); }}
+#jp26 .langbtn {{ flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 12px;
+  font-family: var(--display); font-weight: 600; font-size: 14px; text-decoration: none; }}
+@media (max-width: 680px) {{ #jp26 .themebtn, #jp26 .langbtn {{ font-size: 12.5px; padding: 5px 10px; }} }}
 #jp26 .basics .btn {{ background: var(--dark); border-color: var(--dark); color: var(--onDark); }}
 @media (min-width: 1021px) {{ #jp26 .mapcol {{ max-height: calc(100vh - 100px); overflow: auto; scrollbar-width: thin; }}
   #jp26 .map {{ max-height: calc(100vh - 480px); min-height: 240px; }} }}
@@ -774,13 +781,15 @@ html, body {{ margin: 0; background: #FFF8EE; }}
   const get = () => { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } };
   const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
   const btn = root.querySelector(".themebtn");
-  const LABEL = { auto: "Theme · Auto", dark: "Theme · Dark", light: "Theme · Light" };
+  const LABEL = __LABEL__;
   const apply = v => { if (v === "auto") html.removeAttribute("data-theme"); else html.setAttribute("data-theme", v); if (btn) btn.textContent = LABEL[v]; };
   apply(get());
   if (btn) { btn.hidden = false; btn.addEventListener("click", () => { const order = ["auto", "dark", "light"]; const v = order[(order.indexOf(get()) + 1) % 3]; set(v); apply(v); }); }
   root.querySelectorAll(".onmap, .gmap").forEach(el => el.hidden = false);
-  root.querySelectorAll(".mapnote").forEach(el => el.textContent = "Tap a pin to see it on the Google map below. Distances are straight-line from the starred point.");
-  const src = (lat, lon, z) => `https://maps.google.com/maps?q=${lat},${lon}&z=${z}&hl=en&output=embed`;
+  root.querySelectorAll(".mapnote").forEach(el => el.textContent = __MAPNOTE__);
+  const lb = root.querySelector(".langbtn");   // the EN / 中文 switch keeps the open tab
+  if (lb) lb.addEventListener("click", () => { lb.href = lb.getAttribute("href").split("#")[0] + location.hash; });
+  const src = (lat, lon, z) => `https://maps.google.com/maps?q=${lat},${lon}&z=${z}&hl=__HL__&output=embed`;
   function show(city, n, scroll) {
     const box = root.querySelector(`.gmap[data-city="${city}"]`); if (!box) return;
     const d = D[city]; const p = n ? d.places[n] : d.hotels[0]; if (!p) return;
@@ -812,18 +821,22 @@ html, body {{ margin: 0; background: #FFF8EE; }}
   window.addEventListener("hashchange", () => setTimeout(lazy, 50));
   lazy(); window.addEventListener("load", lazy);
 })();
-""".replace("__DATA__", _json.dumps(jpdata, ensure_ascii=False))
-    gh_body = re.sub(r'(<div class="tabs" aria-label="Trip stops">.*?</div>)', r'\1<button type="button" class="themebtn" hidden aria-label="Switch light or dark theme">Theme · Auto</button>', snippet, count=1, flags=re.S)
+""".replace("__DATA__", _json.dumps(jpdata, ensure_ascii=False)).replace("__HL__", L("en", "zh-CN")) \
+       .replace("__LABEL__", _json.dumps(L({"auto": "Theme · Auto", "dark": "Theme · Dark", "light": "Theme · Light"}, {"auto": "主题 · 自动", "dark": "主题 · 深色", "light": "主题 · 浅色"}), ensure_ascii=False)) \
+       .replace("__MAPNOTE__", _json.dumps(L("Tap a pin to see it on the Google map below. Distances are straight-line from the starred point.", "点编号可在下面的谷歌地图上查看。距离是从★点算起的直线距离。"), ensure_ascii=False))
+    switch = L('<a class="langbtn" href="zh.html" hreflang="zh-Hans" lang="zh-Hans" title="中文版">中文</a>', '<a class="langbtn" href="./" hreflang="en" lang="en" title="English version">EN</a>')
+    theme = L('<button type="button" class="themebtn" hidden aria-label="Switch light or dark theme">Theme · Auto</button>', '<button type="button" class="themebtn" hidden aria-label="切换浅色或深色主题">主题 · 自动</button>')
+    gh_body = re.sub(r'(<div class="tabs" aria-label="[^"]*">.*?</div>)', lambda m: m[1] + switch + theme, snippet, count=1, flags=re.S)
     gh_body = gh_body.replace("Paste everything into a Squarespace Code Block (HTML mode). No JavaScript needed.", "GitHub Pages version (japan.zhunior.com), with dark mode and Google maps.")
     gh_page = (f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="{L("en", "zh-Hans")}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="bingbot" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
-<title>Japan Trip Guide</title>
+<title>{L("Japan Trip Guide", "日本旅行指南")}</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -835,18 +848,45 @@ html, body {{ margin: 0; background: #FFF8EE; }}
 <script>{GH_JS}</script>
 </body></html>
 ''')
+    return snippet, gh_page
+
+
+def check_text(page, what):
+    visible = re.sub(r"<style>.*?</style>|<script>.*?</script>", "", page, flags=re.S)
+    for bad in (r"\bPhil\b", "Sicong", "Lilian", "—", "–", "─"):
+        assert not re.search(bad, visible), f"{what}: {bad!r} on the page"
+
+
+def build():
+    check_photos()
     for f in ("favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
         assert os.path.exists(os.path.join(REPO, f)), f"missing {f} (run source/build_icons.py)"
-    # The open page goes to index-plain.html (git-ignored, for tests); the published index.html is the locked version.
-    open(os.path.join(REPO, "index-plain.html"), "w").write(gh_page)
     import lock
     pw = lock.password()
     assert pw, "No password: set GUIDE_PASSWORD or write it to source/.guide_password (see source/lock.py)"
-    head_meta = "\n".join(l for l in gh_page.split("</head>")[0].splitlines() if l.startswith(("<meta name=", "<meta name=\"", "<link rel=", "<title>")))
-    locked = lock.lock(gh_page, pw, head_meta)
-    open(os.path.join(REPO, "index.html"), "w").write(locked)
-    print(f"index.html v{VERSION}: {len(gh_page):,} characters, {len(locked):,} once locked")
-    print(f"squarespace variant: {len(snippet):,} characters (Squarespace Code Block limit is about 300,000)")
+    from data import CITIES as _C
+    names = {p[1] for c in _C for p in c["places"]} | {c["hotel_name"] for c in _C} | {c.get("hotel2_name") for c in _C if c.get("hotel2_name")}
+    for lang, out, plain in (("en", "index.html", "index-plain.html"), ("zh", "zh.html", "zh-plain.html")):
+        snippet, gh_page = render(lang)
+        if lang == "en":
+            check_text(snippet, "squarespace")
+            open(os.path.join(OUTDIR, f"squarespace-v{VERSION}.html"), "w").write(snippet)
+        else:
+            gh_page, missing = I.translate_html(gh_page, allow=names | set(I.ALLOW))
+            miss = os.path.join(OUTDIR, "zh-missing.txt")
+            if missing:
+                open(miss, "w").write("\n".join(sorted(missing)) + "\n")
+                sys.exit(f"zh.html: {len(missing)} English texts have no Chinese yet; they are listed in {miss}. Add them to source/zh.py.")
+            if os.path.exists(miss): os.remove(miss)
+        check_text(gh_page, out)
+        # The open page goes to *-plain.html (git-ignored, for tests); the published page is the locked version.
+        open(os.path.join(REPO, plain), "w").write(gh_page)
+        head_meta = "\n".join(l for l in gh_page.split("</head>")[0].splitlines() if l.startswith(("<meta name=", "<meta name=\"", "<link rel=", "<title>")))
+        locked = lock.lock(gh_page, pw, head_meta, lang)
+        open(os.path.join(REPO, out), "w").write(locked)
+        print(f"{out} v{VERSION}: {len(gh_page):,} characters, {len(locked):,} once locked")
+        if lang == "en": print(f"squarespace variant: {len(snippet):,} characters (Squarespace Code Block limit is about 300,000)")
+    I.set_lang("en"); LV.LANG = "en"
 
 
 if __name__ == "__main__":

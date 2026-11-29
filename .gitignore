@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 /index-plain.html
 source/.guide_password
+/zh-plain.html
