@@ -38,6 +38,23 @@ RULES = [
     (r"^照片：(.*) blog\b", r"照片：\1博客"),
 ]
 ZH = {
+    # Dec 1 (v1.36)
+    'A classical music cafe (meikyoku kissa) with a bakery known for its walnut bread, by Demachiyanagi station. The bakery is closed on Wednesdays and Saturdays. Called 柳月堂 on the map.': '古典音乐咖啡馆（名曲喫茶），还有一家以核桃面包出名的面包店，在出町柳站旁边。面包店周三和周六休息。地图上叫柳月堂。',
+    'A narrow alley of restaurants and bars along the Kamo River, lit by lanterns in the evening.': '鸭川边一条窄窄的小巷，满是餐厅和酒吧，傍晚点上灯笼。',
+    'A temple famous for its autumn leaves. The autumn light-up runs until Dec 6: 17:30-20:30 (gate closes 21:00), ¥1,000. The daytime special exhibition is 9:00-16:00, ¥1,500. Day and night need separate tickets.': '以红叶出名的寺庙。秋季夜间点灯到12月6日：17:30-20:30（21:00关门），¥1,000。白天的特别寺宝展9:00-16:00，¥1,500。白天和晚上要分别买票。',
+    'A temple with a tall five-storey wooden pagoda. Open 8:00-17:00. The autumn light-up runs until Dec 13: 18:00-21:30 (last entry 21:00), with the pagoda reflected in the pond.': '有一座高大木造五重塔的寺庙。8:00-17:00开放。秋季夜间点灯到12月13日：18:00-21:30（最后入场21:00），五重塔倒映在池塘里。',
+    'Between Kawaramachi and the Kamo River': '河原町和鸭川之间',
+    'Demachiyanagi, north': '出町柳，北边',
+    'Oden shop. About 10:30-16:00 (Google Maps).': '关东煮店。大约10:30-16:00（谷歌地图）。',
+    'Okazaki, by Nanzen-ji': '冈崎，南禅寺旁边',
+    "Our favorite incense store. A Kyoto incense maker's shop: incense, incense holders and room fragrances. 9:30-18:30. Called 香彩堂 on the map.": '我们最喜欢的香店。京都一家制香商的店：有香、香插和室内香氛。9:30-18:30。地图上叫香彩堂。',
+    'Ramen (chuka soba), very popular: expect a queue even outside peak times, and no bookings. 11:30-2:00, closing days vary. There is also a set with karaage and rice. Called 中華そば 高安 on the map.': '拉面（中华荞麦），非常受欢迎：就算避开高峰也要排队，不接受预约。11:30-2:00，休息日不固定。也有配炸鸡和米饭的套餐。地图上叫中華そば 高安。',
+    'Saga, north of Arashiyama': '嵯峨，岚山北边',
+    'Shijo Karasuma, by hotel 1': '四条乌丸，酒店1旁边',
+    'South of Kyoto Station': '京都站南边',
+    'Eikandō': '永观堂',
+    'Tō-ji': '东寺',
+    'Pontochō alley': '先斗町',
     'Nov 23-27 · 29-Dec 2': '11月23日-27日 · 29日-12月2日',
     # place names (sights, temples, baths); restaurants and shops keep their own names
     'Ebisu Bridge & Dotonbori': '戎桥和道顿堀',

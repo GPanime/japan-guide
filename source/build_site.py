@@ -432,9 +432,10 @@ def city_panel(city, nxt):
     return html, "\n".join(css)
 
 
-VERSION = "1.35"
-VDATE = "Nov 29, 2026"
+VERSION = "1.36"
+VDATE = "Dec 1, 2026"
 CHANGELOG = [
+    ("1.36", "Dec 1, 2026", "Kyoto: seven more places from our list (our favorite incense store, Eikandō and Tō-ji with their light-ups, Pontochō, an oden shop, Takayasu ramen and a classical music cafe)."),
     ("1.35", "Nov 29, 2026", "Simplified Chinese version of the whole guide (zh.html), with an EN / 中文 button in the top bar. Same password; temples and sights have their Chinese names."),
     ("1.34", "Nov 23, 2026", "Autumn leaves forecast checked again on Nov 23 for Kyoto, Shiga and Nara: Kyoto is at its peak now, Tōfuku-ji included."),
     ("1.33.1", "Nov 23, 2026", "Kyoto: Kiyomizu-dera's autumn light-up dates and hours (Nov 21-30)."),

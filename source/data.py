@@ -913,6 +913,29 @@ KY_RAW += [   # added from our second Kyoto list (v1.32, Nov 17); hours from Goo
   'Eel restaurant, a hundred years old, can try. Also yuba, tofu and soba. Open 11:00-15:30 (later in the evening light-up season), closed on Tuesdays.',
   'https://maps.google.com/?cid=1598032279306728821', '二年坂 釜座', 34.998866, 135.780733, ""),
 ]
+KY_RAW += [   # added from our Kyoto list on Dec 1 (v1.36); hours from Google Maps and the places' own listings
+ ('shop', 'Kousaido', 'Shijo Karasuma, by hotel 1', [],
+  'Our favorite incense store. A Kyoto incense maker\'s shop: incense, incense holders and room fragrances. 9:30-18:30. Called 香彩堂 on the map.',
+  'https://maps.google.com/?cid=18005157726676026070', '香彩堂 京都 お香', 35.001171, 135.760693, ""),
+ ('sights', 'Eikandō', 'Okazaki, by Nanzen-ji', ['Autumn leaves'],
+  'A temple famous for its autumn leaves. The autumn light-up runs until Dec 6: 17:30-20:30 (gate closes 21:00), ¥1,000. The daytime special exhibition is 9:00-16:00, ¥1,500. Day and night need separate tickets.',
+  'https://maps.google.com/?cid=2060121541776026964', '永観堂 紅葉', 35.014854, 135.794159, ""),
+ ('sights', 'Tō-ji', 'South of Kyoto Station', ['Autumn leaves'],
+  'A temple with a tall five-storey wooden pagoda. Open 8:00-17:00. The autumn light-up runs until Dec 13: 18:00-21:30 (last entry 21:00), with the pagoda reflected in the pond.',
+  'https://maps.google.com/?cid=15271193799445412112', '東寺 五重塔 ライトアップ', 34.980339, 135.747693, ""),
+ ('sights', 'Pontochō alley', 'Between Kawaramachi and the Kamo River', ['Photo spot'],
+  'A narrow alley of restaurants and bars along the Kamo River, lit by lanterns in the evening.',
+  'https://maps.google.com/?cid=12272263127619666434', '先斗町 夜', 35.003934, 135.771044, ""),
+ ('food', 'Tamagoya', 'Saga, north of Arashiyama', ['Quick bite'],
+  'Oden shop. About 10:30-16:00 (Google Maps).',
+  'https://maps.google.com/?cid=14457719670302058484', 'たまごや 嵯峨 おでん', 35.019911, 135.672507, ""),
+ ('food', 'Chūkasoba Takayasu', 'Ichijōji', ['Late night', 'Queue'],
+  'Ramen (chuka soba), very popular: expect a queue even outside peak times, and no bookings. 11:30-2:00, closing days vary. There is also a set with karaage and rice. Called 中華そば 高安 on the map.',
+  'https://maps.google.com/?cid=6519996197422050623', '中華そば 高安 一乗寺', 35.045094, 135.785133, ""),
+ ('coffee', 'Ryugetsudo', 'Demachiyanagi, north', [],
+  'A classical music cafe (meikyoku kissa) with a bakery known for its walnut bread, by Demachiyanagi station. The bakery is closed on Wednesdays and Saturdays. Called 柳月堂 on the map.',
+  'https://maps.google.com/?cid=13019845460634700925', '柳月堂 出町柳', 35.03016, 135.773668, ""),
+]
 KY_P = [(c, n, a, kdist(la, lo, note), t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo, note in KY_RAW]
 
 KYOTO = dict(
@@ -928,24 +951,24 @@ KYOTO = dict(
           ("If we want Rurikō-in: from Nov 13 to Dec 6 it's by booking only, on the temple's official site (20-minute slots, ¥2,000 each, paid on the day).",
            "Book Rurikō-in", "https://rurikoin.komyoji.com/")],
     planner="Options", places=KY_P,
-    areas=[("By hotel 1 · Gojo, Shijo Karasuma", "0.3-1 km / 3-3.7 km", ["Kaneko", "Sushidokoro Susabiyu", "Miyakoyasai Kamo", "Bajitofu", "Nippon Ramen Rin", "Muro", "Utsuwa Monotsuki", "Ito Okashi", "Nikomiya Gaku"]),
+    areas=[("By hotel 1 · Gojo, Shijo Karasuma", "0.3-1 km / 3-3.7 km", ["Kaneko", "Sushidokoro Susabiyu", "Miyakoyasai Kamo", "Bajitofu", "Nippon Ramen Rin", "Muro", "Utsuwa Monotsuki", "Ito Okashi", "Nikomiya Gaku", "Kousaido"]),
            ("Downtown · Shijo / Teramachi", "1-2 km / 3.8-5 km", ["Ramen Mugyu Vol. 2", "Second House Cake Works", "Kitchen Gon Rokkaku", "Rokkaku Ace",
                                                     "Nishiki Market", "Naniwa Camera", "Kunton Akutagawa", "Micasadeco & Cafe", "Gyukatsu Kyoto Katsugyu",
                                                     "GEAR non-verbal theatre", "Kyogoku Kaneyo", "Honnō-ji", "Kyo-Motsunabe Kamehachi", "Cafe Bibliotic Hello!",
                                                     "Amam Dacotan", "Go-En Kyoto Wagyu", "To.", "Ibushidori Ichika", "Lignum"]),
-           ("Kawaramachi & Kiyamachi", "1.3-2.6 km / 3.4-5.3 km", ["Suba", "Menya Yuko", "Mensho Ichiryu Manbai", "Haku", "Akagakiya", "Toriya Hitomi", "Tsumugi Yakitori", "On-yasai", "New Sushi Center", "MARUTA"]),
+           ("Kawaramachi & Kiyamachi", "1.3-2.6 km / 3.4-5.3 km", ["Suba", "Menya Yuko", "Mensho Ichiryu Manbai", "Haku", "Akagakiya", "Toriya Hitomi", "Tsumugi Yakitori", "On-yasai", "New Sushi Center", "MARUTA", "Pontochō alley"]),
            ("North of Nijo Castle", "2-2.5 km / 5 km", ["Kikyo Sushi", "Snn", "Komogomo Juraku"]),
            ("Gion & Higashiyama", "2-3 km / 4-4.5 km", ["Itoh Kyuemon Sabo", "Ten no Meshi Gion", "Hikiniku to Come", "Yasaka Shrine", "Rokudō Chinnō-ji", "Kiyomizu-dera",
                                                    "Izuju Sushi", "Sapporo Kaniya", "Gyoza Hohei", "Ramen Nishiki", "Hanamichi", "MIZUIRO-TEI", "Akoya-chaya", "Akebonotei", "Ninenzaka Kamanza"]),
-           ("Kyoto Station & south", "0.5-3 km / 1-3 km", ["Ginjo Ramen Kubota", "Kaidashi Menkitada", "Itoh Kyuemon Kyoto Station", "Kyoto Tower", "Warajiya", "Tōfuku-ji", "Dashichazuke En", "Manneken Kyoto Station"]),
-           ("East · Okazaki & Philosopher's Path", "3-5 km / 5-7 km", ["Kyo Unawa", "Yamamoto Menzou", "Nanzen-ji", "Anraku-ji", "Ginkaku-ji", "AMBER COFFEE", "Hōnen-in Bridge on the canal"]),
+           ("Kyoto Station & south", "0.5-3 km / 1-3 km", ["Ginjo Ramen Kubota", "Kaidashi Menkitada", "Itoh Kyuemon Kyoto Station", "Kyoto Tower", "Warajiya", "Tōfuku-ji", "Dashichazuke En", "Manneken Kyoto Station", "Tō-ji"]),
+           ("East · Okazaki & Philosopher's Path", "3-5 km / 5-7 km", ["Kyo Unawa", "Yamamoto Menzou", "Nanzen-ji", "Anraku-ji", "Ginkaku-ji", "AMBER COFFEE", "Hōnen-in Bridge on the canal", "Eikandō"]),
            ("Northwest", "5 km / 8 km", ["Kinkaku-ji"]),
-           ("North · Shimogamo", "4-5 km / 6.7-7 km", ["Saito", "Old Mitsui Family Villa", "Kawai Shrine", "Tadasu-no-Mori Forest", "Shimogamo Shrine", "Kamo Mitarashi Chaya", "Kamogawa Delta"]),
-           ("Northeast · Ichijōji", "6-7 km / 8-9 km", ["Keibunsha Ichijoji", "Pan nochi Hare", "Ichijoji Nakatani", "Enkōji"]),
+           ("North · Shimogamo", "4-5 km / 6.7-7 km", ["Saito", "Old Mitsui Family Villa", "Kawai Shrine", "Tadasu-no-Mori Forest", "Shimogamo Shrine", "Kamo Mitarashi Chaya", "Kamogawa Delta", "Ryugetsudo"]),
+           ("Northeast · Ichijōji", "6-7 km / 8-9 km", ["Keibunsha Ichijoji", "Pan nochi Hare", "Ichijoji Nakatani", "Enkōji", "Chūkasoba Takayasu"]),
            ("West · Arashiyama & Matsuo", "6-8 km / 7-9 km", ["Saihō-ji (Kokedera)", "Tofu Matsugae", "Togetsukyō Bridge", "Arashiyama Park Nakanoshima", "Arashiyama Monkey Park",
                                                           "Arashiyama Yusai-Tei", "Jōjakkō-ji", "Daihikaku Senkō-ji"]),
-           ("West · Saga, north of Arashiyama", "8-9 km / 9-10 km", ["Azasino", "Enrian", "Seiryōji (Saga Shakadō)", "Saga Toriimoto Tea and Coffee Hijiri",
-                                                                    "Gohodo Benzaiten", "Ayuchaya Hiranoya"]),
+           ("West · Saga, north of Arashiyama", "7.8-9 km / 8.5-10 km", ["Azasino", "Enrian", "Seiryōji (Saga Shakadō)", "Saga Toriimoto Tea and Coffee Hijiri",
+                                                                    "Gohodo Benzaiten", "Ayuchaya Hiranoya", "Tamagoya"]),
            ("Out of town · Hiei, Sakamoto, Kurama, Takao", "9-14 km / 11.5-16 km", ["Mount Hiei", "Former Chikurin-in", "Hiyoshi Soba", "Kurama Onsen", "√2 Riverside Takao", "Rurikō-in"]),
            ("Uji · south, by train", "12.5-14 km / 10-12 km", ["Keihan Uji Station", "Uji Bridge", "Ramen Tanaka Kyu Shoten", "matcha roastery", "Uji Shrine",
                                                            "Ujikami Shrine", "Kōshō-ji", "Momiji-dani trail", "Hakusan Shrine", "Amagase Bridge"])],
@@ -1600,3 +1623,12 @@ BOOKED = {
     "kyoto": {"Rokkaku Ace": "Tue Nov 24, dinner at 21:00", "Arashiyama Yusai-Tei": "Wed Nov 25, entry 12:00-12:30", "Kaneko": "Wed Nov 25, dinner at 20:30", "To.": "Fri Nov 27, breakfast at 8:00"},
 }
 LATER = []
+
+# Kyoto (v1.36): photos for the places added on Dec 1.
+PHOTOS["kyoto"].update({
+    'Kousaido': ('kousaido', 'Photo: Google Maps', 'https://maps.google.com/?cid=18005157726676026070'),
+    'Eikandō': ('eikando', 'Photo: Google Maps', 'https://maps.google.com/?cid=2060121541776026964'),
+    'Tō-ji': ('toji', 'Photo: Google Maps', 'https://maps.google.com/?cid=15271193799445412112'),
+    'Chūkasoba Takayasu': ('takayasu', 'Photo: GLTJP', 'https://www.gltjp.com/ja/directory/item/15488/'),
+    'Ryugetsudo': ('ryugetsudo', 'Photo: Google Maps', 'https://maps.google.com/?cid=13019845460634700925'),
+})
