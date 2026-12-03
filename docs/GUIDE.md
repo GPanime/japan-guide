@@ -50,6 +50,13 @@ source/
   read_gmaps_list.py    reads a shared Google Maps list into JSON (names, notes, coordinates)
   build_mymaps.py       makes one Google My Maps import file (.kml) per stop
   build_pdf.py          older printable PDF (Osaka and Shirahama only, not kept in sync)
+  export_offline.py     keepsake copies: one self-contained, unlocked HTML file per language (section 11)
+  tools/                research helpers used while adding places (section 12, "Research tools")
+    maps_info.py          Google Maps details by cid: category, address, closed status, price, hours, photos
+    maps_photos.py        Google Maps photo links by cid, to find a dish or inside photo
+    page_images.py        large images on any web page (a shop's site, a blog, a guide)
+    leaves_weathernews.py Weathernews leaves forecast for every spot in leaves.WN_IDS
+    leaves_tenki.py       tenki.jp leaves forecast for each spot
   out/                  build outputs that aren't published (git-ignored)
 ```
 
@@ -262,7 +269,38 @@ Keep the shared parts shared: `styles.py` (design), `common.py` (map drawing and
 - **PDF:** `build_pdf.py` makes the original printable guide (Osaka and Shirahama). It would need updating for the other stops.
 - **Editable doc:** an early Claude Docs version of the guide exists (Osaka and Shirahama only) and is out of date. The website is now the reference.
 
-## 12. Ideas parked for later
+## 12. Research tools and what we learned
+
+Keep this section up to date: whenever a new way of doing something works (or a way turns out not to), add it here in the same commit, so the next chat can pick it up. Scripts written along the way go in `source/tools/` with a short note at the top on how to run them, not only in a temporary workspace.
+
+### Research tools (`source/tools/`)
+All need Playwright with Chromium, and write their results to the JSON file named first.
+- `maps_info.py out.json <cid>...`: name, category, address, closed status, price range, hours and photo links from Google Maps. Get the cids from `read_gmaps_list.py`.
+- `maps_photos.py out.json <cid>...`: up to 24 photo links per place, to find a dish or inside photo.
+- `page_images.py <url>...`: the large images on any page, to find a photo on a shop's site, a blog or a guide.
+- `leaves_weathernews.py out.json` and `leaves_tenki.py out.json`: the two leaves forecasts (see "Autumn leaves forecast" in section 4). Copy the results into `leaves.py`.
+
+### Places and practical facts
+- Coordinates come from the Maps link's `!3d<lat>!4d<lon>`, not `@lat,lon` (that's the map view, not the pin).
+- Google Maps, without signing in, usually shows only today's opening hours. Closing days and seasonal hours come from the shop's own site, Tabelog, the temple's site or a tourism site. Always give the user the source.
+- Check before publishing: closing days that fall on our dates, reservation-only places (e.g. Saihō-ji, Rurikō-in in autumn), light-up dates and last entry, and whether a place has closed (Maps "Temporarily closed").
+- Sites that block automated browsers (Tabelog in some cases, rurikoin, 4travel): don't try to get around the block. Use another source, or ask the user to open the page.
+- A day-use (non-guest) bath at a hotel often has its own hours and blackout days (weekends, days before holidays). Check the hotel's day-use page, not the room booking page.
+
+### Photos
+- Order of preference: the user's own photos, then a photo of the actual place found on the web (credited with its page), then a Wikimedia Commons photo (credited with author and licence). For food places, a dish or the inside.
+- Frames from a YouTube video the user shared work well for a whole list (as for Shiga and Uji). Credit them once, in the videos box.
+- Mention in the credit when a photo shows another branch or a nearby view.
+
+### Chinese version
+- New English text must have its Chinese in `zh.py`. The build lists what's missing in `source/out/zh-missing.txt`.
+- Dates are converted automatically ("Nov 23" becomes 11月23日). Phone-width date ticks use the short "11/10" form so they don't overlap.
+
+### Checking the work
+- Look at the screenshots in `source/out/test/`, and the drawn map whenever places change. Pins near the edge can be cut off: adjust the map's `H` and `ycenter_shift` in data.py.
+- To check the live Chinese page after the English one, use a fresh browser: the unlock is remembered, so a second check in the same browser skips the password screen.
+
+## 13. Ideas parked for later
 
 - **A Google map with all pins at once.** Three options were discussed:
   1. A My Maps embed. Free, but it has to be re-imported every time places change.
@@ -273,7 +311,7 @@ Keep the shared parts shared: `styles.py` (design), `common.py` (map drawing and
 - Shared "been there" ticks between the two travellers. This would need a small database, which GitHub Pages doesn't have.
 - Updating the PDF for all stops.
 
-## 13. Short history
+## 14. Short history
 
 - **Osaka guide:** first an editable doc, then a designed PDF.
 - **Web version:** first a hosted page, then the Squarespace Code Block. That meant no JavaScript on the Personal plan and about 300,000 characters at most, so filters were rebuilt in pure CSS and the file was slimmed down.
@@ -307,6 +345,7 @@ Keep the shared parts shared: `styles.py` (design), `common.py` (map drawing and
 - **v1.34:** leaves forecast Nov 23 (Kyoto, Shiga, Nara).
 - **v1.35:** Simplified Chinese version of the whole guide (zh.html) with an EN / 中文 switch.
 - **v1.36:** seven more Kyoto places from the list (Dec 1).
+- **After the trip (Dec 3):** offline keepsake export (`export_offline.py`), research helpers moved into `source/tools/`, and section 12 on what we learned.
 - **v1.30:** nine more Osaka places.
 - **v1.29:** Kyoto to-do box (HARUKA ticket link); stops can have a `todo` list of (text, button label, url).
 - **v1.28:** leaves forecast refreshed Nov 16.

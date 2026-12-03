@@ -10,6 +10,11 @@ This repo is a travel guide web page, live at **https://japan.zhunior.com** (Git
 5. Commit the source, `index.html` and `zh.html` together, then push to `main`. Then verify the live footer shows the new version: `python3 source/test_site.py https://japan.zhunior.com/`.
 6. Tell the user the new version number and what changed.
 
+## Keep the knowledge
+- Whenever something new works (a technique, a source, a workaround) or turns out not to, write it down in `docs/GUIDE.md` (section 12, "Research tools and what we learned", or the section it belongs to) in the same commit.
+- Scripts that help (scraping a list, checking hours, finding photos) go in `source/tools/` with a short how-to-run note at the top. Never leave them only in a temporary workspace: it's wiped when the session ends.
+- New outputs (exports, files) get a line in section 11 of the guide.
+
 ## Content rules
 - Use the user's own words for descriptions. Don't invent experiences. Use plain, short sentences.
 - No long dashes (the em dash, or a spaced en dash) anywhere on the page, in English or Chinese (no ——). Ranges use a plain hyphen ("Nov 16-20").
