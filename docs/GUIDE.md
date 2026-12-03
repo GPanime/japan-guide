@@ -258,6 +258,7 @@ Keep the shared parts shared: `styles.py` (design), `common.py` (map drawing and
 ## 11. Other outputs
 
 - **Google My Maps:** `python3 source/build_mymaps.py` writes one .kml file per stop: numbered pins, category colours, descriptions, hotels as stars. Import each into a layer of a My Maps map. If pins all come in one colour, use "Group places by: Category".
+- **Offline keepsake:** after a build, `python3 source/export_offline.py` writes `source/out/offline/Japan trip guide 2026.html` and `... (Chinese).html`: one unlocked file per language with the photos (re-encoded smaller), thumbnails, icons and fonts inside, about 35 MB each. Keep both in one folder so the 中文 / EN button works. Maps and outside links still need the internet.
 - **PDF:** `build_pdf.py` makes the original printable guide (Osaka and Shirahama). It would need updating for the other stops.
 - **Editable doc:** an early Claude Docs version of the guide exists (Osaka and Shirahama only) and is out of date. The website is now the reference.
 
