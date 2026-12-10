@@ -180,7 +180,34 @@ NARA_ART = f'''<svg viewBox="0 0 200 170" class="coverart">
   {_leaf(30, 104, 1.1, -20, "#E2604A")}{_leaf(176, 126, 1.0, 20, "#E9A23B")}{_leaf(40, 150, .8, 30, "#D9483B")}{_leaf(150, 156, .7, -25, "#E9A23B")}
 </svg>'''
 
-ART = {"osaka": COVER_ART, "wakayama": WAKAYAMA_ART, "nara": NARA_ART, "kyoto": KYOTO_ART, "hikone": HIKONE_ART, "shirahama": f'''<svg viewBox="0 0 200 170" class="coverart" style="overflow:visible">
+TOKYO_ART = f'''<svg viewBox="0 0 200 170" class="coverart">
+  <circle cx="44" cy="46" r="20" fill="#F7B267"/>
+  <circle cx="44" cy="46" r="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" opacity=".7"/>
+  <path d="M128 30 q8 -10 18 -4 q6 -8 16 -2 q10 0 8 8 H128Z" fill="#fff" opacity=".9"/>
+  <path d="M-4 112 L46 70 Q52 65 58 70 L108 112Z" fill="#A9BFD6" opacity=".75"/>
+  <path d="M38 77 L46 70 Q52 65 58 70 L66 77 L60 80 L56 76 L51 81 L46 76 L42 80Z" fill="#fff"/>
+  <g fill="#8E9BB0" opacity=".55">
+    <rect x="8" y="100" width="14" height="40"/><rect x="24" y="92" width="10" height="48"/><rect x="36" y="106" width="16" height="34"/>
+    <rect x="150" y="96" width="12" height="44"/><rect x="164" y="88" width="14" height="52"/><rect x="180" y="104" width="16" height="36"/>
+  </g>
+  <path d="M0 134 Q60 122 110 130 Q160 120 200 128 V170 H0Z" fill="#E7B98E"/>
+  <path d="M0 152 Q70 140 130 150 Q170 144 200 150 V170 H0Z" fill="#D99A6C"/>
+  <ellipse cx="104" cy="150" rx="40" ry="5" fill="{INK}" opacity=".18"/>
+  <g stroke="{INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M104 14 L104 30" fill="none"/>
+    <path d="M98 30 H110 L118 74 H90Z" fill="#E2604A"/>
+    <path d="M88 74 H120 V82 H88Z" fill="#FFF3E0"/>
+    <path d="M90 82 H118 L132 146 H120 Q104 118 88 146 H76Z" fill="#E2604A"/>
+    <path d="M84 112 H124 V119 H84Z" fill="#FFF3E0"/>
+  </g>
+  <g fill="none" stroke="#FFF3E0" stroke-width="1.3" opacity=".85">
+    <path d="M100 38 L108 50 M108 38 L100 50 M97 54 L111 68 M111 54 L97 68 M94 88 L114 106 M114 88 L94 106"/>
+  </g>
+  <g fill="#F7B267"><circle cx="104" cy="12" r="2.4"/></g>
+</svg>'''
+
+
+ART = {"osaka": COVER_ART, "tokyo": TOKYO_ART, "wakayama": WAKAYAMA_ART, "nara": NARA_ART, "kyoto": KYOTO_ART, "hikone": HIKONE_ART, "shirahama": f'''<svg viewBox="0 0 200 170" class="coverart" style="overflow:visible">
   <circle cx="58" cy="70" r="26" fill="#F7B267"/>
   <circle cx="58" cy="70" r="26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" opacity=".7"/>
   <path d="M120 40 q8 -10 18 -4 q6 -8 16 -2 q10 0 8 8 H120Z" fill="#fff" opacity=".9"/>

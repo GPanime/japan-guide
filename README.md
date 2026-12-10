@@ -1,6 +1,6 @@
 # Japan guide
 
-A guide to the places we saved in Kansai: Osaka, Kyoto, Nara, Shiga, Wakayama and Shirahama, with our notes, filters by type and mood, and maps. It began as the guide for our November 2026 trip; that version is kept on the `archive/trip-2026` branch.
+A guide to the places we saved in Tokyo and Kansai: Tokyo (with day trips), Osaka, Kyoto, Nara, Shiga, Wakayama and Shirahama, with our notes, filters by type and mood, and maps. It began as the guide for our November 2026 trip; that version is kept on the `archive/trip-2026` branch.
 
 - **Live:** https://japan.zhunior.com (GitHub Pages, hidden from search engines)
 - **How it's built, how to update it, and how to extend it to other trips:** [docs/GUIDE.md](docs/GUIDE.md)

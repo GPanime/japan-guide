@@ -2,7 +2,7 @@
 
 This is the full write-up of how the guide at **https://japan.zhunior.com** works: where the content lives, how a new version is made and published, and how to grow it into other trips and countries later.
 
-It started as the guide for our Nov 16 - Dec 2, 2026 trip. Since v2.0 it's a **general guide to the areas** (Osaka, Kyoto, Nara, Shiga, Wakayama, Shirahama): no hotels, distances, dates, reservations or forecast. The trip version (v1.36) is kept on the `archive/trip-2026` branch, and section 12 explains how the conversion was done.
+It started as the guide for our Nov 16 - Dec 2, 2026 trip. Since v2.0 it's a **general guide to the areas** (Tokyo since v2.1, then Osaka, Kyoto, Nara, Shiga, Wakayama, Shirahama): no hotels, distances, dates, reservations or forecast. The trip version (v1.36) is kept on the `archive/trip-2026` branch, and section 12 explains how the conversion was done.
 
 - **Live site:** https://japan.zhunior.com (GitHub Pages, from this repo's `main` branch)
 - **Current version:** shown in the page footer and at the top of `index.html`
@@ -118,6 +118,7 @@ Fields:
 |---|---|
 | `key` | short id, used in links (`#jp-city-kyoto`) |
 | `name`, `jp` | display name and local-script name (also shown under the tab name) |
+| `region` | optional, for the header kicker: "Kantō" gives "Japan guide · Kantō" (关东 in Chinese). Left out, it's "Kansai". A new region needs its Chinese in the small dict next to the kicker in `build_site.py`. |
 | `sub` | header tagline (HTML allowed, e.g. `&amp;<br>`) |
 | `art` | key into `ART` in `common.py` (the header illustration) |
 | `info` | optional (title, text) for the dark note box, e.g. ("Getting around", "...") |
@@ -128,7 +129,7 @@ Fields:
 | `videos` | optional list of (title, one-line note, YouTube video id) shown as a "Videos that inspired this list" box |
 | `soon` | optional note shown when a tab has fewer than 8 places (no filters then) |
 
-The header kicker ("Japan guide · Kansai"), the place count pill, the "How this works" box (first tab only) and the "Next" link are generated. Filters switch on automatically once a tab has 8 or more places (`FILTER_MIN` in `build_site.py`). The order of `CITIES` is the tab order: the big cities first, then down the Wakayama coast.
+The header kicker ("Japan guide · Kansai", or the tab's `region`), the place count pill, the "How this works" box (first tab only) and the "Next" link are generated. Filters switch on automatically once a tab has 8 or more places (`FILTER_MIN` in `build_site.py`). The order of `CITIES` is the tab order: Tokyo, then Kansai with the big cities first, then down the Wakayama coast. A tab with no Must-go section should set `titles={"food": "Food"}`, or its food heading reads "More food".
 
 The Google map's starting view is the middle of the tab's places (not counting the edge pins), worked out in `build_site.py`.
 
@@ -171,7 +172,9 @@ Until v2.0 every tab had a forecast timeline (Weathernews and tenki.jp dates, ou
 - `scale_km` and `scale_lbl`: the scale bar, e.g. 0.5 and "500 m".
 - `labels`: area names drawn on the map, as (text, lat, lon, anchor).
 - `river`: optional list of (lat, lon) points drawn as a line (the Kamo River in Kyoto).
-- `outliers`: places too far away to draw to scale. Each is pinned at the edge: (name or [names], y, label, "left" or "right"). Labels give a direction and a name ("← Saihō-ji", "Uji ↓"), no distance.
+- `outliers`: places too far away to draw to scale. Each is pinned at the edge: (name or [names], y, label, "left" or "right", optional "above"). Labels give a direction and a name ("← Saihō-ji", "Uji ↓"), no distance. "above" puts the label over the row, for a long row.
+- With many edge pins (Tokyo has 39, in 10 groups), give them their own bands: make `H` taller, put the rows above and below the city (one row per direction, a left and a right group can share a row), and set `ycenter_shift` so the city sits between the bands. Rows in the middle of the map run straight over city pins. Keep a right-hand group off the bottom-right corner, where "N ↑" and the scale bar are drawn.
+- Area labels hide under pins if they sit on a neighbourhood's centre. Put them in an empty gap next to the cluster: read the pin positions from the built `index-plain.html` (`data-pin` circles in the tab's map), pick a gap in map units, and turn it back into lat/lon with the inverse of `xy()` in `build_map`.
 
 `build_map` projects coordinates onto the canvas, runs a small force layout so that pins don't overlap (each one stays tied to its true spot with a thin line), and centres on the places themselves (there's no hotel star since v2.0). After changing places, look at the map (the test screenshots, or open `index.html`) and move any labels or edge pins that collide.
 
@@ -217,7 +220,7 @@ Each trip can be its own page: either a subfolder on a shared trips site (for ex
 
 | What | Where today | Change to |
 |---|---|---|
-| Brand text "Japan guide", kicker "Japan guide · Kansai" | `build_site.py` (header, kicker, footer, page title) | a `TRIP` dict in data.py: title, region, tagline |
+| Brand text "Japan guide", kicker "Japan guide · <region>" | `build_site.py` (header, kicker, footer, page title); `region` per tab in data.py | a `TRIP` dict in data.py: title, region, tagline |
 | Local-script font (Noto Sans JP) and `JP_CHARS` | `build_site.py` font import | per-trip font family (e.g. Noto Sans KR or SC) and its character list |
 | Category labels in local script (`jp` in `CATS`) | `data.py` | per trip; the categories themselves can stay |
 | Header art | `ART` in `common.py` | add art per stop |
@@ -276,11 +279,15 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - `leaves_weathernews.py out.json` and `leaves_tenki.py out.json`: the two leaves forecasts (only for a trip guide; see "Autumn leaves" in section 4).
 - `replace_text.py changes.json`: change several texts in English and Chinese at once.
 - `zh_unused.py [--remove]`: find Chinese entries for text that's gone from the page.
+- `takeout_places.py <lat> <lon> <km> Saved_Places.json [Labeled_places.json] [Reviews.json]`: the places from a Google Takeout export near a point, with cid links, notes, our labels and our reviews (no Playwright needed).
 
 ### Places and practical facts
 - `read_gmaps_list.py` skips redirect replies (some lists answer `entitylist/getlist` with a redirect first, which has no body; fixed Dec 10, 2026).
 - When Google shows the workspace an "unusual traffic" page, a shared list still opens in the browser pane on the user's computer. There the list arrives inside the page, not as a `getlist` request: in `window.APP_INITIALIZATION_STATE`, find the string that starts with `)]}'` just before the list's title, parse it, and read it the same way as `read_gmaps_list.py` (title `[0][4]`, places `[0][8]`; for each place `x[2]` name, `x[3]` note, `x[1][5][2..3]` lat/lon, `x[1][6][1]` the cid, as an unsigned 64-bit number via BigInt).
-- The browser pane isn't signed in to Google, so private lists (like "Starred places") can't be read. Ask the user to share the list with a link.
+- The browser pane isn't signed in to Google, so private lists (like "Starred places") can't be read. Ask the user to share the list with a link, or to export it with Google Takeout (Maps (your places)).
+- Google Takeout (used for Tokyo, v2.1): `Saved Places.json` is the Starred list, as GeoJSON with a cid link per place and the note, if any, in `Comment`. `Labeled places.json` holds our own private map labels (name and point only, no cid): use the label as the card name and say it's our own label. `Reviews.json` has our reviews with stars and answers such as "Price per person". `Your local followed places.csv` was not useful. Read them with `source/tools/takeout_places.py`.
+- Checking many places' type and open/closed status (Tokyo: 74) when the workspace gets Google's "unusual traffic" page: in the browser pane, navigate to `https://www.google.com/maps?cid=<cid>&hl=en`, then run JavaScript that waits for the `h1` and returns `[h1 text, the button[jsaction*=category] text, "Permanently closed" or "Temporarily closed" if on the page]`. Maps only draws the place panel while the pane is showing: `tabs_context` says "displayed" or "hidden"; if hidden, ask the user to show it (Cmd+Shift+B). Don't fetch Google's internal search endpoints from the pane (that was refused); open normal place pages only.
+- A cid can point to a different place than the name we saved (Tokyo: "Katatema" is now "Oshiolive"). Trust the current Maps page and use its name.
 - Coordinates come from the Maps link's `!3d<lat>!4d<lon>`, not `@lat,lon` (that's the map view, not the pin).
 - Google Maps, without signing in, usually shows only today's opening hours. Closing days and seasonal hours come from the shop's own site, Tabelog, the temple's site or a tourism site. Always give the user the source.
 - Check before publishing: weekly closing days, reservation-only places (e.g. Saihō-ji, Rurikō-in in autumn), light-up dates and last entry, and whether a place has closed (Maps "Temporarily closed").
@@ -357,6 +364,7 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - **v1.34:** leaves forecast Nov 23 (Kyoto, Shiga, Nara).
 - **v1.35:** Simplified Chinese version of the whole guide (zh.html) with an EN / 中文 switch.
 - **v1.36:** seven more Kyoto places from the list (Dec 1). Last trip version, kept on the `archive/trip-2026` branch.
+- **v2.1 (Dec 11):** Tokyo tab, first in the row: 129 places from the Starred list (Google Takeout), the shared Travel plans and Tokyo Architecture lists, our own labels and one review, with day trips; kicker names the region.
 - **v2.0.1 (Dec 10):** two-row top bar on phones (tabs get the whole second row), theme button as an icon.
 - **v2.0 (Dec 10):** a general guide to the areas: hotels, distances, dates, reservations and the forecast removed, trip plans taken out of the notes, tabs reordered.
 - **After the trip (Dec 3):** offline keepsake export (`export_offline.py`), research helpers moved into `source/tools/`, and section 12 on what we learned.

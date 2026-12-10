@@ -30,7 +30,7 @@ EXT = 'target="_blank" rel="noopener"'
 MOODS = ["Must-go", "Quick bite", "Late night", "Low energy", "Outdoors", "Photo spot", "Autumn leaves"]
 CATKEYS = ["food", "sweets", "coffee", "drinks", "onsen", "sights", "shop", "trips"]
 FILTER_MIN = 8  # show filters only when a city has this many places
-JP_CHARS = "大阪絶対ごはん甘味珈琲乾杯温泉名所日帰り白浜京都彦根和歌山奈良紅葉買い物滋賀"
+JP_CHARS = "東京大阪絶対ごはん甘味珈琲乾杯温泉名所日帰り白浜京都彦根和歌山奈良紅葉買い物滋賀"
 _LEAF_D = "M0 -10 L2.4 -4 L8.5 -6 L5 -1 L10 2 L4 2.6 L5 8 L0 4.4 L-5 8 L-4 2.6 L-10 2 L-5 -1 L-8.5 -6 L-2.4 -4Z M-0.9 4 h1.8 v7 h-1.8z"
 LEAF_URI = "data:image/svg+xml," + urllib.parse.quote(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 23'><path d='{_LEAF_D}'/></svg>", safe="/:=' ")
 
@@ -241,7 +241,7 @@ def city_panel(city, nxt):
     html = f'''<div class="city" id="jp-city-{k}">
   <section class="hero hero-{k}">
     <div class="txt">
-      <div class="kicker">{L("Japan guide · Kansai", "日本指南 · 关西")}</div>
+      <div class="kicker">{L("Japan guide · " + city.get("region", "Kansai"), "日本指南 · " + {"Kansai": "关西", "Kantō": "关东"}[city.get("region", "Kansai")])}</div>
       <h1>{T(city["name"])}</h1>
       <div class="jpbig">{L(city["jp"], city["name"].upper())}</div>
       <div class="sub">{T(city["sub"])}</div>
@@ -307,9 +307,10 @@ def city_panel(city, nxt):
     return html, "\n".join(css)
 
 
-VERSION = "2.0.1"
-VDATE = "Dec 10, 2026"
+VERSION = "2.1"
+VDATE = "Dec 11, 2026"
 CHANGELOG = [
+    ("2.1", "Dec 11, 2026", "New Tokyo tab, first in the row: 129 places from our Starred places, our Travel plans and Tokyo Architecture lists and our own Maps labels, in ten city areas plus day trips to Yokohama, Kamakura and Enoshima, Mount Fuji, Nikko and Izu. Each tab's kicker now names its region."),
     ("2.0.1", "Dec 10, 2026", "Phones: the top bar has two rows, with the area tabs across the whole second row, the open tab scrolled into view and a fade at the edge when there are more. The theme button is an icon on phones."),
     ("2.0", "Dec 10, 2026", "Now a general guide to the areas: hotels, distances, trip dates, reservations and the autumn leaves forecast are gone, and trip plans are out of the notes. Tabs run Osaka, Kyoto, Nara, Shiga, Wakayama, Shirahama. The trip version is kept on the archive/trip-2026 branch."),
     ("1.36", "Dec 1, 2026", "Kyoto: seven more places from our list (our favorite incense store, Eikandō and Tō-ji with their light-ups, Pontochō, an oden shop, Takayasu ramen and a classical music cafe)."),
@@ -510,6 +511,7 @@ def render(lang):
 {R} .phbox p {{ position: relative; margin: 0; color: #F4E8DA; font-size: 13.5px; font-weight: 700; text-align: center; }}
 {R} .phbox p a {{ color: #F4E8DA; text-decoration: underline; text-underline-offset: 3px; }}
 {R} .hero-nara {{ background: linear-gradient(170deg, #FFF0DE, #F9D3B6 60%, #F3BC9C); }}
+{R} .hero-tokyo {{ background: linear-gradient(170deg, #FCEBDD, #F4D2B9 60%, #ECBB9A); }}
 {chr(10).join(city_switch)}
 {chr(10).join(city_css)}
 '''
@@ -545,7 +547,8 @@ Changes:
               ".hero-kyoto {{ background: linear-gradient(170deg, #3B2A2B, #5E3934 60%, #6E3F35); }} "
               ".hero-shiga {{ background: linear-gradient(170deg, #2F2E26, #4A3F30 60%, #5A4733); }} "
               ".hero-wakayama {{ background: linear-gradient(170deg, #3A2E2A, #5A4234 60%, #684A38); }} "
-              ".hero-nara {{ background: linear-gradient(170deg, #3A2B2C, #5A3D36 60%, #6A4539); }}").replace("{{", "{").replace("}}", "}")
+              ".hero-nara {{ background: linear-gradient(170deg, #3A2B2C, #5A3D36 60%, #6A4539); }} "
+              ".hero-tokyo {{ background: linear-gradient(170deg, #2E2A30, #4A3838 60%, #5C4038); }}").replace("{{", "{").replace("}}", "}")
     def dark_block(pre):
         return f"{pre} #jp26 {{ {DARK} }} {pre}, {pre} body {{ background: #1C1613; }} " + " ".join(
             f"{pre} #jp26 {x.strip()}{'' if x.strip().endswith('}') else '}'}" for x in HEROES.split("} ") if x.strip())
