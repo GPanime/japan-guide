@@ -278,6 +278,9 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - `zh_unused.py [--remove]`: find Chinese entries for text that's gone from the page.
 
 ### Places and practical facts
+- `read_gmaps_list.py` skips redirect replies (some lists answer `entitylist/getlist` with a redirect first, which has no body; fixed Dec 10, 2026).
+- When Google shows the workspace an "unusual traffic" page, a shared list still opens in the browser pane on the user's computer. There the list arrives inside the page, not as a `getlist` request: in `window.APP_INITIALIZATION_STATE`, find the string that starts with `)]}'` just before the list's title, parse it, and read it the same way as `read_gmaps_list.py` (title `[0][4]`, places `[0][8]`; for each place `x[2]` name, `x[3]` note, `x[1][5][2..3]` lat/lon, `x[1][6][1]` the cid, as an unsigned 64-bit number via BigInt).
+- The browser pane isn't signed in to Google, so private lists (like "Starred places") can't be read. Ask the user to share the list with a link.
 - Coordinates come from the Maps link's `!3d<lat>!4d<lon>`, not `@lat,lon` (that's the map view, not the pin).
 - Google Maps, without signing in, usually shows only today's opening hours. Closing days and seasonal hours come from the shop's own site, Tabelog, the temple's site or a tourism site. Always give the user the source.
 - Check before publishing: weekly closing days, reservation-only places (e.g. Saihō-ji, Rurikō-in in autumn), light-up dates and last entry, and whether a place has closed (Maps "Temporarily closed").

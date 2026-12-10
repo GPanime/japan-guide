@@ -23,7 +23,11 @@ def read_list(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         page = browser.new_page(locale="en-US", viewport={"width": 1300, "height": 1000})
-        page.on("response", lambda r: captured.append(r.text()) if "entitylist/getlist" in r.url else None)
+        def grab(r):   # some lists answer first with a redirect, which has no body: skip it and keep the real reply
+            if "entitylist/getlist" not in r.url or 300 <= r.status < 400: return
+            try: captured.append(r.text())
+            except Exception: pass
+        page.on("response", grab)
         page.goto(url, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(8000)
         browser.close()
