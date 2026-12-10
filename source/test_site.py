@@ -157,6 +157,10 @@ with sync_playwright() as pw:
     p2.click(f"#jp-city-{k} .onmap[data-onmap='1']"); p2.wait_for_timeout(1200)
     check(p2.evaluate(f"document.querySelector('#{k}-maptog').checked"), "'Show on map' opens the folded map on a phone")
     check(p2.evaluate("document.documentElement.scrollWidth") <= 390, "no sideways scroll on a phone")
+    p2.evaluate("window.scrollTo(0, 0)"); p2.wait_for_timeout(200)
+    nav = p2.evaluate(f"""(() => {{ const t = document.querySelector('#jp26 .tabs'), a = t.querySelector('.tab[data-city="{k}"]').getBoundingClientRect(), r = t.getBoundingClientRect();
+      return {{ w: r.width, seen: a.left >= r.left - 1 && a.right <= r.right + 1 }}; }})()""")
+    check(nav["w"] >= 330 and nav["seen"], f"phone header: tabs get their own full row and the open tab is in view ({nav['w']:.0f} px wide)")
     p2.screenshot(path=os.path.join(SHOTS, "phone.png"))
     check(not errors, f"no script errors {errors if errors else ''}")
     b.close()

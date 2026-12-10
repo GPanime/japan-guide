@@ -300,6 +300,11 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - Change each English text and its Chinese together: replace the `zh.py` line whose key is the old English with the new pair, so the two never drift. `source/tools/replace_text.py changes.json` does this for a list of [old, new, Chinese].
 - After the build, `source/tools/zh_unused.py --remove` deletes the `zh.py` entries the page no longer uses.
 
+### Phone layout
+- The top bar on phones (680 px or less) has two rows: the brand, 中文/EN and the theme icon on top, the area tabs on their own full-width row. With six tabs, one row was too crowded: on an iPhone SE only a sliver of one tab showed. The rules are in `GH_CSS` in `build_site.py`.
+- Rules in `GH_CSS` lose to the base stylesheet (`styles.py`, scoped under `#jp26`) when both have the same specificity, because the base styles come later in the page. Write them one level more specific (`#jp26 .bar .tabs`, not `#jp26 .tabs`).
+- The tab row scrolls sideways. A little JavaScript scrolls the open tab to the middle and fades the edge that has more tabs behind it (`.fl` / `.fr` classes, a CSS mask). The test checks that the tabs get a full row and the open tab is in view on a 390 px phone.
+
 ### Checking the work
 - Look at the screenshots in `source/out/test/`, and the drawn map whenever places change. Pins near the edge can be cut off: adjust the map's `H` and `ycenter_shift` in data.py.
 - To check the live Chinese page after the English one, use a fresh browser: the unlock is remembered, so a second check in the same browser skips the password screen.
@@ -349,6 +354,7 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - **v1.34:** leaves forecast Nov 23 (Kyoto, Shiga, Nara).
 - **v1.35:** Simplified Chinese version of the whole guide (zh.html) with an EN / 中文 switch.
 - **v1.36:** seven more Kyoto places from the list (Dec 1). Last trip version, kept on the `archive/trip-2026` branch.
+- **v2.0.1 (Dec 10):** two-row top bar on phones (tabs get the whole second row), theme button as an icon.
 - **v2.0 (Dec 10):** a general guide to the areas: hotels, distances, dates, reservations and the forecast removed, trip plans taken out of the notes, tabs reordered.
 - **After the trip (Dec 3):** offline keepsake export (`export_offline.py`), research helpers moved into `source/tools/`, and section 12 on what we learned.
 - **v1.30:** nine more Osaka places.

@@ -307,9 +307,10 @@ def city_panel(city, nxt):
     return html, "\n".join(css)
 
 
-VERSION = "2.0"
+VERSION = "2.0.1"
 VDATE = "Dec 10, 2026"
 CHANGELOG = [
+    ("2.0.1", "Dec 10, 2026", "Phones: the top bar has two rows, with the area tabs across the whole second row, the open tab scrolled into view and a fade at the edge when there are more. The theme button is an icon on phones."),
     ("2.0", "Dec 10, 2026", "Now a general guide to the areas: hotels, distances, trip dates, reservations and the autumn leaves forecast are gone, and trip plans are out of the notes. Tabs run Osaka, Kyoto, Nara, Shiga, Wakayama, Shirahama. The trip version is kept on the archive/trip-2026 branch."),
     ("1.36", "Dec 1, 2026", "Kyoto: seven more places from our list (our favorite incense store, Eikandō and Tō-ji with their light-ups, Pontochō, an oden shop, Takayasu ramen and a classical music cafe)."),
     ("1.35", "Nov 29, 2026", "Simplified Chinese version of the whole guide (zh.html), with an EN / 中文 button in the top bar. Same password; temples and sights have their Chinese names."),
@@ -388,7 +389,7 @@ def render(lang):
     tabs = "".join(f'<a class="tab" href="#jp-city-{c["key"]}" data-city="{c["key"]}"><b>{T(c["name"])}</b><small>{L(c["jp"], c["name"].upper())}</small></a>' for c in CITIES)
     body = f'''
 <header class="bar"><div class="wrap">
-  <a class="brand" href="#jp-city-{CITIES[0]["key"]}"><i></i>{L("Japan", "日本")}<span>{L("guide", "指南")}</span></a>
+  <a class="brand" href="#jp-city-{CITIES[0]["key"]}"><i></i><b>{L("Japan", "日本")}<span>{L("&nbsp;guide", "指南")}</span></b></a>
   <nav class="tabs" aria-label="Areas">{tabs}</nav>
 </div></header>
 <main class="wrap">
@@ -559,7 +560,23 @@ html, body {{ margin: 0; background: #FFF8EE; }}
 #jp26 .themebtn:hover, #jp26 .langbtn:hover {{ border-color: var(--muted); }}
 #jp26 .langbtn {{ flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 12px;
   font-family: var(--display); font-weight: 600; font-size: 14px; text-decoration: none; }}
-@media (max-width: 680px) {{ #jp26 .themebtn, #jp26 .langbtn {{ font-size: 12.5px; padding: 5px 10px; }} }}
+#jp26 .themebtn {{ display: inline-flex; align-items: center; gap: 7px; }}
+#jp26 .themebtn .thi {{ display: inline-flex; }}
+#jp26 .themebtn svg {{ width: 16px; height: 16px; }}
+/* phones: brand and the two buttons on the first row, the area tabs across the whole second row */
+@media (max-width: 680px) {{
+  #jp26 .bar .wrap {{ flex-wrap: wrap; column-gap: 8px; row-gap: 6px; padding-block: 8px 6px; }}
+  #jp26 .bar .brand {{ order: 1; font-size: 17px; }}
+  #jp26 .bar .brand span {{ display: inline; }}
+  #jp26 .bar .langbtn {{ order: 2; margin-left: auto; font-size: 13px; padding: 4px 11px; }}
+  #jp26 .bar .themebtn {{ order: 3; padding: 5px 8px; }}
+  #jp26 .bar .themebtn .thl {{ display: none; }}
+  #jp26 .bar .tabs {{ order: 4; flex: 1 0 100%; gap: 4px; }}
+  #jp26 .bar .tab {{ padding: 5px 11px; }}
+}}
+#jp26 .tabs.fr {{ -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }}
+#jp26 .tabs.fl {{ -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }}
+#jp26 .tabs.fl.fr {{ -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }}
 #jp26 .basics .btn {{ background: var(--dark); border-color: var(--dark); color: var(--onDark); }}
 @media (min-width: 1021px) {{ #jp26 .mapcol {{ max-height: calc(100vh - 100px); overflow: auto; scrollbar-width: thin; }}
   #jp26 .map {{ max-height: calc(100vh - 480px); min-height: 240px; }} }}
@@ -582,7 +599,14 @@ html, body {{ margin: 0; background: #FFF8EE; }}
   const set = v => { try { localStorage.setItem(KEY, v); } catch (e) {} };
   const btn = root.querySelector(".themebtn");
   const LABEL = __LABEL__;
-  const apply = v => { if (v === "auto") html.removeAttribute("data-theme"); else html.setAttribute("data-theme", v); if (btn) btn.textContent = LABEL[v]; };
+  const ICON = {
+    auto: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/></svg>',
+    dark: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>'};
+  const apply = v => {
+    if (v === "auto") html.removeAttribute("data-theme"); else html.setAttribute("data-theme", v);
+    if (btn) { btn.querySelector(".thi").innerHTML = ICON[v]; btn.querySelector(".thl").textContent = LABEL[v]; btn.title = LABEL[v]; }
+  };
   apply(get());
   if (btn) { btn.hidden = false; btn.addEventListener("click", () => { const order = ["auto", "dark", "light"]; const v = order[(order.indexOf(get()) + 1) % 3]; set(v); apply(v); }); }
   root.querySelectorAll(".onmap, .gmap").forEach(el => el.hidden = false);
@@ -618,14 +642,28 @@ html, body {{ margin: 0; background: #FFF8EE; }}
     const b = e.target.closest(".onmap");
     if (b) { const c = b.closest(".city").id.replace("jp-city-", ""); show(c, b.dataset.onmap, true); }
   });
-  window.addEventListener("hashchange", () => setTimeout(lazy, 50));
+  const tabs = root.querySelector(".tabs");
+  function edges() {
+    if (!tabs) return;
+    const max = tabs.scrollWidth - tabs.clientWidth;
+    tabs.classList.toggle("fl", tabs.scrollLeft > 2); tabs.classList.toggle("fr", tabs.scrollLeft < max - 2);
+  }
+  function showTab() {   // scroll the tab row so the open area's tab is in the middle
+    const c = visibleCity(); const t = c && tabs && tabs.querySelector(`.tab[data-city="${c}"]`);
+    if (t && tabs.scrollWidth > tabs.clientWidth)
+      tabs.scrollLeft += t.getBoundingClientRect().left - tabs.getBoundingClientRect().left - (tabs.clientWidth - t.offsetWidth) / 2;
+    edges();
+  }
+  if (tabs) { tabs.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges); }
+  window.addEventListener("hashchange", () => { setTimeout(lazy, 50); showTab(); });
+  showTab();
   lazy(); window.addEventListener("load", lazy);
 })();
 """.replace("__DATA__", _json.dumps(jpdata, ensure_ascii=False)).replace("__HL__", L("en", "zh-CN")) \
        .replace("__LABEL__", _json.dumps(L({"auto": "Theme · Auto", "dark": "Theme · Dark", "light": "Theme · Light"}, {"auto": "主题 · 自动", "dark": "主题 · 深色", "light": "主题 · 浅色"}), ensure_ascii=False)) \
        .replace("__MAPNOTE__", _json.dumps(L("Tap a pin to see it on the Google map below.", "点编号可在下面的谷歌地图上查看。"), ensure_ascii=False))
     switch = L('<a class="langbtn" href="zh.html" hreflang="zh-Hans" lang="zh-Hans" title="中文版">中文</a>', '<a class="langbtn" href="./" hreflang="en" lang="en" title="English version">EN</a>')
-    theme = L('<button type="button" class="themebtn" hidden aria-label="Switch light or dark theme">Theme · Auto</button>', '<button type="button" class="themebtn" hidden aria-label="切换浅色或深色主题">主题 · 自动</button>')
+    theme = L('<button type="button" class="themebtn" hidden aria-label="Switch light or dark theme"><span class="thi"></span><span class="thl">Theme · Auto</span></button>', '<button type="button" class="themebtn" hidden aria-label="切换浅色或深色主题"><span class="thi"></span><span class="thl">主题 · 自动</span></button>')
     gh_body = re.sub(r'(<div class="tabs" aria-label="[^"]*">.*?</div>)', lambda m: m[1] + switch + theme, snippet, count=1, flags=re.S)
     gh_body = gh_body.replace("Paste everything into a Squarespace Code Block (HTML mode). No JavaScript needed.", "GitHub Pages version (japan.zhunior.com), with dark mode and Google maps.")
     gh_page = (f'''<!doctype html>
