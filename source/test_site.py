@@ -112,7 +112,9 @@ with sync_playwright() as pw:
             n = visible_cards(pg, k)
             check(0 < n < len(c["places"]), f"{k}: category filter narrows the list ({n} shown)")
             pg.click(f"#jp-city-{k} .clr"); pg.wait_for_timeout(200)
-        check(pg.query_selector(f"#jp-city-{k} .leaves .lvrow") is not None, f"{k}: autumn leaves forecast is shown")
+        trip = pg.query_selector_all(f"#jp-city-{k} .leaves, #jp-city-{k} .resv, #jp-city-{k} .mhotel, #jp-city-{k} .bookd")
+        kms = [m for m in pg.eval_on_selector_all(f"#jp-city-{k} .card .meta", "els => els.map(e => e.textContent)") if " km" in m]
+        check(not trip and not kms, f"{k}: no trip leftovers (forecast, reservations, hotel star, distances)")
         leaf = pg.query_selector(f"#jp-city-{k} label[for='{k}-jm-6']")   # the "Autumn leaves" mood chip
         if leaf:
             leaf.click(); pg.wait_for_timeout(200)

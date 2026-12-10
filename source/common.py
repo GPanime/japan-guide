@@ -1,6 +1,6 @@
 import math, os, sys, html
 sys.path.insert(0, os.path.dirname(__file__))
-from data import HOTEL, CATS, P, AREAS, TAGS, OUTLIERS, photos, CITIES, OSAKA, SHIRAHAMA, LATER
+from data import CATS, P, AREAS, TAGS, OUTLIERS, photos, CITIES, OSAKA, SHIRAHAMA, LATER
 IDX = {p[1]: i + 1 for i, p in enumerate(P)}
 
 INK = "#3A2E2A"
@@ -201,15 +201,14 @@ ART = {"osaka": COVER_ART, "wakayama": WAKAYAMA_ART, "nara": NARA_ART, "kyoto": 
 _MAPN = 0
 def build_map(city, pin_href=None, pin_class=None):
     pin_class = pin_class or (lambda i: "")
-    places = city["places"]; hotel = city["hotel"]; m = city["map"]
+    places = city["places"]; m = city["map"]
     num = {i + 1: p for i, p in enumerate(places)}
     idx = {p[1]: i for i, p in num.items()}
     pin_href = pin_href or (lambda i: num[i][6])
     out_names = [n for o in m["outliers"] for n in (o[0] if isinstance(o[0], list) else [o[0]])]
-    hotels = [hotel] + ([city["hotel2"]] if city.get("hotel2") else [])
     central = [i for i in num if num[i][1] not in out_names]
-    lats = [num[i][8] for i in central] + [h["lat"] for h in hotels]
-    lons = [num[i][9] for i in central] + [h["lon"] for h in hotels]
+    lats = [num[i][8] for i in central]
+    lons = [num[i][9] for i in central]
     W, H, k = m["W"], m["H"], m["k"]
     cl = math.cos(math.radians(sum(lats) / len(lats)))
     cx_lon = (min(lons) + max(lons)) / 2
@@ -217,11 +216,8 @@ def build_map(city, pin_href=None, pin_class=None):
     def xy(lat, lon):
         return (W / 2 + (lon - cx_lon) * 111.32 * cl * k, H / 2 + m["ycenter_shift"] - (lat - cy_lat) * 111.0 * k)
     anchors = {i: xy(num[i][8], num[i][9]) for i in central}
-    hxy = [xy(h["lat"], h["lon"]) for h in hotels]
-    hx, hy = hxy[0]
     pos = {i: list(a) for i, a in anchors.items()}
     R = 3.0
-    fixed = [(x, y, 3.4) for x, y in hxy]
     for _ in range(600):
         for i in central:
             fx = (anchors[i][0] - pos[i][0]) * 0.04
@@ -232,12 +228,6 @@ def build_map(city, pin_href=None, pin_class=None):
                 d = math.hypot(dx, dy) or 0.01
                 if d < 2 * R + 1.2:
                     push = (2 * R + 1.2 - d) * 0.5
-                    fx += dx / d * push; fy += dy / d * push
-            for (ax, ay, ar) in fixed:
-                dx = pos[i][0] - ax; dy = pos[i][1] - ay
-                d = math.hypot(dx, dy) or 0.01
-                if d < R + ar + 1.2:
-                    push = (R + ar + 1.2 - d) * 0.6
                     fx += dx / d * push; fy += dy / d * push
             pos[i][0] += fx; pos[i][1] += fy
     parts = [f'<svg viewBox="0 0 {W:g} {H:g}" class="map" style="aspect-ratio:{W:g}/{H:g}" xmlns="http://www.w3.org/2000/svg">',
@@ -261,11 +251,6 @@ def build_map(city, pin_href=None, pin_class=None):
     for i in central:
         ax, ay = anchors[i]
         parts.append(f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r=".8" class="manchor" fill="{INK}"/>')
-    for hi, (hx_, hy_) in enumerate(hxy):
-        lbl = city.get("hotel_label", "hotel") if len(hxy) == 1 else f"hotel {hi + 1}"
-        parts.append(f'<g><circle cx="{hx_:.2f}" cy="{hy_:.2f}" r="3.4" class="mhotel" fill="{INK}"/>'
-                     f'<text x="{hx_:.2f}" y="{hy_ + 1.25:.2f}" text-anchor="middle" class="hotel">★</text>'
-                     f'<text x="{hx_ + 4.4:.2f}" y="{hy_ + 1.1:.2f}" class="hotellbl">{lbl}</text></g>')
     for i in central:
         px, py = pos[i]; c = CATS[num[i][0]]["color"]
         parts.append(f'<a href="{esc(pin_href(i))}" data-pin="{i}" class="{pin_class(i)}"><circle cx="{px:.2f}" cy="{py:.2f}" r="{R}" class="mpin" fill="{c}" stroke="#fff" stroke-width=".6"/>'

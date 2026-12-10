@@ -1,9 +1,9 @@
 # Working on the trip guide
 
-This repo is a travel guide web page, live at **https://japan.zhunior.com** (GitHub Pages, `main` branch). The full documentation is in `docs/GUIDE.md`; read it before making structural changes.
+This repo is a travel guide web page, live at **https://japan.zhunior.com** (GitHub Pages, `main` branch). Since v2.0 it's a general guide to the areas we saved places in, not a trip plan: no hotels, distances, dates, reservations or forecasts. The trip version is on the `archive/trip-2026` branch. The full documentation is in `docs/GUIDE.md`; read it before making structural changes.
 
 ## The loop for every change
-1. Edit content in `source/data.py` (places, stops, hotels), or the page in `source/build_site.py` / `source/common.py` / `source/styles.py`.
+1. Edit content in `source/data.py` (places and areas), or the page in `source/build_site.py` / `source/common.py` / `source/styles.py`.
 2. Bump `VERSION`, `VDATE` and `CHANGELOG` in `source/build_site.py`: x.y for content or features, x.y.z for fixes.
 3. `python3 source/build_site.py`, which regenerates `index.html` and the Chinese `zh.html`. Never edit either by hand. New or changed English text needs its Chinese in `source/zh.py`: the build stops and lists what's missing in `source/out/zh-missing.txt`. The build needs the page password (it locks the page): put it in `source/.guide_password` (git-ignored) or `GUIDE_PASSWORD`. The password is in the Claude Project doc `claude/guide-handbook.md`; ask the user if you can't find it. Never commit it.
 4. `python3 source/test_site.py`. Everything must pass. Look at `source/out/test/*.png`, and check the drawn map whenever places change.

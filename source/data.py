@@ -1,8 +1,5 @@
 import urllib.parse
 
-HOTEL = {"name": "Best Western Plus Hotel Fino Osaka Kitahama", "lat": 34.6902, "lon": 135.5069,
-         "maps": "https://www.google.com/maps/search/?api=1&query=Best+Western+Plus+Hotel+Fino+Osaka+Kitahama"}
-
 def photos(q):
     return "https://www.google.com/search?tbm=isch&q=" + urllib.parse.quote_plus(q)
 
@@ -29,102 +26,102 @@ CATS = {
 
 P = [
  # cat, name, area, km, tags, desc, maps, photo query, lat, lon
- ("must","Go Go Curry Tsutenkaku","Shinsekai","4.2 km",["Must-go"],
+ ("must","Go Go Curry Tsutenkaku","Shinsekai","",["Must-go"],
   "The best curry ever. Kushikatsu Shinsekai is round the corner for a second round later.",
   "https://maps.app.goo.gl/mSh6H6RMG7RDmiTG8","Go Go Curry Tsutenkaku Osaka",34.6521,135.5057),
- ("must","MENSTYLE TANIMOTOKE","Honmachi","1.1 km · walkable",["Must-go"],
+ ("must","MENSTYLE TANIMOTOKE","Honmachi","",["Must-go"],
   "Amazing ramen. aoma and Notequal coffee are a couple of minutes away, so it pairs with a coffee stop.",
   "https://maps.app.goo.gl/NhvNePS4b8ttajJi9","MENSTYLE TANIMOTOKE Honmachi ramen",34.6812,135.5014),
- ("food","NICO CAFE","Dōjima","1.1 km · walkable",[],
+ ("food","NICO CAFE","Dōjima","",[],
   "Small restaurant run by a husband and wife, mostly locals. Famous for its curry, which is really good and a bit spicy. There's also a soup we haven't tried. Very friendly, and last time came with a free coffee.",
   "https://maps.app.goo.gl/Jb78hnzRPkMNrCUb8","NICO CAFE Osaka curry",34.6975,135.4991),
- ("food","Craft Burger co.","Horie, by Amerikamura","2.0 km",[],
+ ("food","Craft Burger co.","Horie, by Amerikamura","",[],
   "American-style burgers in the fashion district. A classic burger, but ultra tasty. Good for when the mood strikes. Saturdays NYC is nearby.",
   "https://maps.app.goo.gl/JrwxHjaBxJ9EccBL8","Craft Burger co. Kitahorie",34.6741,135.4963),
- ("food","Kushikatsu Shinsekai","Shinsekai","4.4 km",["Late night"],
+ ("food","Kushikatsu Shinsekai","Shinsekai","",["Late night"],
   "Kushikatsu is Osaka's deep-fried-everything-on-a-skewer specialty. Good for late-night snacks and drinks; Go Go Curry is round the corner.",
   "https://maps.app.goo.gl/VtEc4GhdFGU9hUdx9","Kushikatsu Shinsekai Osaka",34.6510,135.5061),
- ("food","Takoyaki Umaiya","Tenma","2.0 km",["Quick bite"],
+ ("food","Takoyaki Umaiya","Tenma","",["Quick bite"],
   "One of the oldest takoyaki shops in Osaka, featured on a Netflix show. Pretty tasty. Right next to Roji Cafe.",
   "https://maps.app.goo.gl/Zspo5bN73neMdk7N9","Takoyaki Umaiya Osaka",34.7076,135.5105),
- ("food","Takocha","Umeda","1.9 km",["Quick bite","Outdoors"],
+ ("food","Takocha","Umeda","",["Quick bite","Outdoors"],
   "Small takoyaki stall run by a friendly uncle. A quick bite if you're in the area.",
   "https://maps.app.goo.gl/PnMj9Jjo5gAx1RqG7","Takocha takoyaki Umeda",34.7067,135.5002),
- ("food","OYASUMI ICE & HOTEL","Namba","2.6 km",["Quick bite"],
+ ("food","OYASUMI ICE & HOTEL","Namba","",["Quick bite"],
   "A hotel with tasty matcha ice cream in the lobby. Next door to Manmanki.",
   "https://maps.app.goo.gl/Mz9ySLd1bpXPP1hc6","OYASUMI ICE HOTEL Namba matcha",34.6676,135.4994),
- ("food","Marukome","Kishinosato, south of Shinsekai","5.9 km",[],
-  "Famous oden restaurant we haven't tried yet, one to satisfy curiosity. It's out of the way, so it's easiest combined with a Shinsekai day.",
+ ("food","Marukome","Kishinosato, south of Shinsekai","",[],
+  "Famous oden restaurant, one to satisfy curiosity. It's out of the way, so it's easiest combined with a Shinsekai day.",
   "https://maps.app.goo.gl/8SopKeSroLo64Nnd9","Marukome oden Osaka",34.6381,135.4963),
- ("food","Hanakujira honten","Fukushima","1.9 km",[],
-  "Another famous oden restaurant. Not tried yet, but high on the list. Much closer than Marukome, so it's the easier oden pick.",
+ ("food","Hanakujira honten","Fukushima","",[],
+  "Another famous oden restaurant, high on the list. Much closer to the centre than Marukome, so it's the easier oden pick.",
   "https://maps.app.goo.gl/hRHXdwzPzJUmRGfN9","Hanakujira honten oden Osaka",34.6946,135.4871),
- ("coffee","aoma coffee","Honmachi","1.1 km · walkable",["Must-go"],
+ ("coffee","aoma coffee","Honmachi","",["Must-go"],
   "Small and trendy. The best latte in Osaka.",
   "https://maps.app.goo.gl/a6caNjRxmH4DXR44A","aoma coffee Osaka",34.6814,135.5024),
- ("coffee","Roji Cafe","Tenma","2.0 km",["Low energy","Photo spot"],
+ ("coffee","Roji Cafe","Tenma","",["Low energy","Photo spot"],
   "Absolutely amazing coffee shop hidden in an alley. No talking allowed, so it's quiet and very old-style. Great for photos, and the owner allows them. Takoyaki Umaiya is next door.",
   "https://maps.app.goo.gl/oquAxfsyoLKZoGQy5","Roji Cafe Tenma Osaka",34.7081,135.5102),
- ("coffee","Notequal Coffee","Honmachi","1.1 km · walkable",[],
+ ("coffee","Notequal Coffee","Honmachi","",[],
   "Trendy and ultra popular with locals. A couple of minutes from aoma.",
   "https://maps.app.goo.gl/5REqAHeuFbHpBB2NA","Notequal Coffee Osaka",34.6809,135.5036),
- ("coffee","Melbourne Coffee Senba","Semba","1.4 km · walkable",[],
+ ("coffee","Melbourne Coffee Senba","Semba","",[],
   "Australian-style coffee with a western breakfast. Highly recommended by foreign photographers for the food. A good breakfast pick.",
   "https://maps.app.goo.gl/XkVRKpE85pUuTRae8","Melbourne Coffee Senba Osaka",34.6779,135.5020),
- ("coffee","Mole & Hosoi Coffees","Kitahama","0.5 km · closest to hotel",["Photo spot"],
+ ("coffee","Mole & Hosoi Coffees","Kitahama","",["Photo spot"],
   "Coffee in a historic European-style building. Go for the vibes if you're nearby.",
   "https://maps.app.goo.gl/Fvj66Dr9hDiCtFwt9","Mole Hosoi Coffees Kitahama",34.6891,135.5018),
- ("coffee","SHIMATONERIKO","Tennōji","5.1 km",["Queue"],
+ ("coffee","SHIMATONERIKO","Tennōji","",["Queue"],
   "Healthy-style brunch: tasty but small portions, and good coffee. Very popular with Japanese visitors, so expect a short queue.",
   "https://maps.app.goo.gl/1YsWrF6HHS12GM6N7","SHIMATONERIKO coffee roaster Osaka",34.6447,135.5151),
- ("coffee","Saturdays NYC","Minamisenba","1.8 km",[],
+ ("coffee","Saturdays NYC","Minamisenba","",[],
   "A clothing store with a coffee shop inside. Worth a look if you're in the area; Craft Burger is nearby.",
   "https://maps.app.goo.gl/Ea2XRYr1iyjBxmsu5","Saturdays NYC Osaka cafe",34.6756,135.4979),
- ("drinks","Manmanki","Namba","2.5 km",["Late night"],
+ ("drinks","Manmanki","Namba","",["Late night"],
   "Tiny izakaya bar with friendly, loud staff. The food is normal, but the drinks and vibes are amazing. OYASUMI ICE is next door.",
   "https://maps.app.goo.gl/5ox63xbe6cpLZXsg6","Manmanki Namba izakaya",34.6684,135.4995),
- ("drinks","Bar Seven","Namba","2.5 km",["Late night","Low energy"],
+ ("drinks","Bar Seven","Namba","",["Late night","Low energy"],
   "A quieter bar to chill with a late-night drink.",
   "https://maps.app.goo.gl/vPcRWdro36thTdjF6","Bar Seven Namba Osaka",34.6679,135.5018),
- ("drinks","Luv Wine Namba","Namba","2.8 km",["Low energy","Pricier"],
+ ("drinks","Luv Wine Namba","Namba","",["Low energy","Pricier"],
   "Small, chill wine bar, a bit fancier. Good for a casual quick drink on a lazy day.",
   "https://maps.app.goo.gl/Z6AciSS3z4qhoNPv9","Luv Wine Namba Osaka",34.6663,135.4989),
- ("sights","Ebisu Bridge & Dotonbori","Namba","2.4 km",["Late night","Outdoors"],
+ ("sights","Ebisu Bridge & Dotonbori","Namba","",["Late night","Outdoors"],
   "The centre of Osaka's nightlife and tourism. Worth going at least once. Very crowded and everything is overpriced, but a drink in a local bar while watching the night crowd is an experience.",
   "https://maps.app.goo.gl/WaDFD5NCBPPYQLx7A","Ebisubashi Dotonbori night",34.6691,135.5013),
- ("sights","Osaka Castle","Osaka Castle Park","1.8 km",["Outdoors","Photo spot"],
+ ("sights","Osaka Castle","Osaka Castle Park","",["Outdoors","Photo spot"],
   "A decent park and good photos of the castle; inside is a museum, open during the day. Not a must.",
   "https://www.google.com/maps/search/?api=1&query=Osaka+Castle","Osaka Castle autumn",34.6873,135.5259),
- ("sights","Shitennō-ji","Tennōji","4.1 km",["Outdoors","Photo spot"],
+ ("sights","Shitennō-ji","Tennōji","",["Outdoors","Photo spot"],
   "The most famous temple in Osaka. Big and very photogenic. Worth going. Shinsekai and Go Go Curry are a short walk away.",
   "https://maps.app.goo.gl/C1XpHUcgMBRRREwk8","Shitennoji temple Osaka",34.6545,135.5165),
- ("sights","Shubodai","Ikeda, hills north of the city","17 km · half-day trip",["Must-go","Outdoors","Photo spot"],
+ ("sights","Shubodai","Ikeda, hills north of the city","",["Must-go","Outdoors","Photo spot"],
   "A torii gate overlooking all of Osaka. An amazing viewpoint and high on the wish list. Best saved for a clear day.",
   "https://maps.app.goo.gl/g1hxcX8Ah5Q3S4nc9","Shubodai Ikeda torii view",34.8318,135.4272),
- ("sights","Ishikiri Tsurugiya Jinja","Higashiōsaka, east of the city","13 km · half-day trip",["Low energy","Outdoors"],
+ ("sights","Ishikiri Tsurugiya Jinja","Higashiōsaka, east of the city","",["Low energy","Outdoors"],
   "A nice shrine on a hill in the suburbs, with an old-style shopping street. Not a must, but a calm, chill spot if you're out that way.",
   "https://maps.app.goo.gl/dgJnc7e3JwWpEw2HA","Ishikiri Tsurugiya Shrine",34.6823,135.6463),
 ]
 
 AREAS = [
- ("By the hotel · Kitahama, Tenmabashi", "0.2-0.7 km · walk", ["Spectacle Kitahama", "Ramen Bukkoshi", "Rivoli", "Mole & Hosoi Coffees", "Yakitori Sanzen"]),
- ("Dōjima / Kitashinchi", "1-1.4 km · walk", ["NICO CAFE", "Kagawa-udon Kitashinchi", "CRAFTROOM"]),
- ("Honmachi / Semba", "0.6-1.4 km · walk", ["MENSTYLE TANIMOTOKE", "aoma coffee", "Notequal Coffee", "Melbourne Coffee Senba", "TWO SAM'S UP", "Ramen Daisenso", "Jigri"]),
- ("Umeda · Osaka Station", "1.2-2.1 km", ["LUCUA Osaka", "Top of the Hill", "FREAK'S STORE", "B-Shop Grand Front", "Hakuundai Grand Front", "Nikai no Oasis KITTE Osaka",
+ ("Kitahama, Tenmabashi", ["Spectacle Kitahama", "Ramen Bukkoshi", "Rivoli", "Mole & Hosoi Coffees", "Yakitori Sanzen"]),
+ ("Dōjima / Kitashinchi", ["NICO CAFE", "Kagawa-udon Kitashinchi", "CRAFTROOM"]),
+ ("Honmachi / Semba", ["MENSTYLE TANIMOTOKE", "aoma coffee", "Notequal Coffee", "Melbourne Coffee Senba", "TWO SAM'S UP", "Ramen Daisenso", "Jigri"]),
+ ("Umeda · Osaka Station", ["LUCUA Osaka", "Top of the Hill", "FREAK'S STORE", "B-Shop Grand Front", "Hakuundai Grand Front", "Nikai no Oasis KITTE Osaka",
                                          "grenier", "Takocha", "kindal Umeda", "2nd Street Umeda", "Kindai Fisheries Lab", "Miyakoyasai Kamo Osaka Station", "Rojiura Curry SAMURAI", "Tempura Makino", "New Sushi Center", "Aburiya Hankyu Umeda", "Sukiyaki Tsukada", "Yakiniku Rikimaru", "SAPPORO THE BAR OSAKA", "Truffle mini", "Manneken", "Ginza Kagari LUCUA"]),
- ("Tenma / Nakazakichō", "1.8-2.1 km", ["Ie Shige", "Onigiri Gorichan", "Roji Cafe", "Takoyaki Umaiya", "Mansarde", "ichimaruni"]),
- ("Osaka Castle & Fujita Museum", "1.8-2.3 km", ["Osaka Castle", "Fujita Museum", "Dynamic Kitchen & Bar SUN"]),
- ("Fukushima", "2 km", ["Hanakujira honten"]),
- ("Horie / Shinsaibashi", "1.4-2.4 km", ["Craft Burger co.", "Saturdays NYC", "Uoshin Sushi Shinsaibashi", "Yakiniku Mitsuru", "Uma Yotsubashi", "Sushi Kazenogi", "Hakata Kushiyaki Battenyokato", "Saru no Suke", "Hokkyokusei", "Hotaru"]),
- ("Namba / Dotonbori", "2.4-3.4 km", ["Ebisu Bridge & Dotonbori", "Manmanki", "Bar Seven", "Luv Wine Namba", "OYASUMI ICE & HOTEL", "Akagakiya Namba",
+ ("Tenma / Nakazakichō", ["Ie Shige", "Onigiri Gorichan", "Roji Cafe", "Takoyaki Umaiya", "Mansarde", "ichimaruni"]),
+ ("Osaka Castle & Fujita Museum", ["Osaka Castle", "Fujita Museum", "Dynamic Kitchen & Bar SUN"]),
+ ("Fukushima", ["Hanakujira honten"]),
+ ("Horie / Shinsaibashi", ["Craft Burger co.", "Saturdays NYC", "Uoshin Sushi Shinsaibashi", "Yakiniku Mitsuru", "Uma Yotsubashi", "Sushi Kazenogi", "Hakata Kushiyaki Battenyokato", "Saru no Suke", "Hokkyokusei", "Hotaru"]),
+ ("Namba / Dotonbori", ["Ebisu Bridge & Dotonbori", "Manmanki", "Bar Seven", "Luv Wine Namba", "OYASUMI ICE & HOTEL", "Akagakiya Namba",
                                      "BEAMS Namba", "B-Shop Namba Parks", "Ishibashi Shokuhin", "Shudon Ario", "Niku Gekijo", "On-yasai", "Kyushu Ramen Kio", "Tempura Tarojiro", "298 Wagyu buffet", "Wagyu-en", "Sumiyaki Shoten Yo", "Smoke Parlour Fumo", "SMALL LIGHT", "Strawberry Mania", "Kappa Ramen Hompo", "Sennichimae Doguyasuji"]),
- ("Tsuruhashi", "3.5 km", ["Hakuundai Tsuruhashi"]),
- ("Morinomiya", "2.5 km", ["Tokumasa Udon Morinomiya"]),
- ("Uehommachi", "2.7 km", ["HOLBEIN ART SPACE"]),
- ("West · Ashiharabashi, Taisho", "3.7-5.1 km", ["Yakiniku Gen", "Wankarubi Plus Taisho"]),
- ("Shinsekai / Tennōji", "4-6 km", ["Shitennō-ji", "Go Go Curry Tsutenkaku", "Kushikatsu Shinsekai", "Rokusen Sushi Tsutenkaku", "Daiko Sushi honten",
+ ("Tsuruhashi", ["Hakuundai Tsuruhashi"]),
+ ("Morinomiya", ["Tokumasa Udon Morinomiya"]),
+ ("Uehommachi", ["HOLBEIN ART SPACE"]),
+ ("West · Ashiharabashi, Taisho", ["Yakiniku Gen", "Wankarubi Plus Taisho"]),
+ ("Shinsekai / Tennōji", ["Shitennō-ji", "Go Go Curry Tsutenkaku", "Kushikatsu Shinsekai", "Rokusen Sushi Tsutenkaku", "Daiko Sushi honten",
                                     "SHIMATONERIKO", "Nabeya", "Marukome", "Third Eye", "Sakura (Pabitra)", "Hyomasa"]),
- ("Half-day trips", "13-17 km", ["Shubodai", "Ishikiri Tsurugiya Jinja", "Hiraoka Park", "Nukatayama viewpoint", "Ishikiri Sando", "Higashi Ishikiri Park"]),
+ ("Half-day trips", ["Shubodai", "Ishikiri Tsurugiya Jinja", "Hiraoka Park", "Nukatayama viewpoint", "Ishikiri Sando", "Higashi Ishikiri Park"]),
 ]
 OUTLIERS = ["Shubodai", "Ishikiri Tsurugiya Jinja", "Ishikiri Sando", "Higashi Ishikiri Park", "Hiraoka Park", "Nukatayama viewpoint", "Yakiniku Gen", "Wankarubi Plus Taisho"]
 
@@ -142,19 +139,7 @@ TAGS = [
 
 
 # ================= cities =================
-import math
-
-def km(a, b):
-    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
-    d = 2 * 6371 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-    return d
-
 # ---- Osaka, from the shared "Osaka" Google Maps list (with its notes), added in v1.5 ----
-def odist(lat, lon):
-    d = km((HOTEL["lat"], HOTEL["lon"]), (lat, lon))
-    if d > 8: return f"{d:.0f} km · half-day trip"
-    return f"{d:.1f} km" + (" · walkable" if d <= 1.5 else "")
-
 OS_NEW = [
  ("food", "Daiko Sushi honten", "Shinsekai", ["Queue"],
   "Cheap sushi where the locals go. Go early, before lunch, to avoid the queue. Closed Thursdays.",
@@ -165,8 +150,8 @@ OS_NEW = [
  ("food", "Uoshin Sushi Shinsaibashi", "Shinsaibashi", [],
   "Sushi with huge pieces of fish. Called 元祖ぶっち切り寿司 魚心 on the map.",
   "https://maps.google.com/?cid=8842138768329540273", "ぶっち切り寿司 魚心 心斎橋", 34.6739235, 135.5024631),
- ("food", "Ramen Bukkoshi", "Kitahama, by the hotel", ["Quick bite"],
-  "Ramen with a beef bone broth, a couple of minutes from the hotel. Lunch and dinner, with a break in the afternoon.",
+ ("food", "Ramen Bukkoshi", 'Kitahama', ["Quick bite"],
+  'Ramen with a beef bone broth. Lunch and dinner, with a break in the afternoon.',
   "https://maps.google.com/?cid=15243957712833055394", "牛骨ラーメン ぶっこ志 北浜", 34.6885176, 135.5076259),
  ("food", "Kagawa-udon Kitashinchi", "Kitashinchi", [],
   "Oden and udon. Called 手打うどん 香川 on the map.",
@@ -184,7 +169,7 @@ OS_NEW = [
   "Tasty yakitori omakase, and the chicken egg rice is tasty too. Needs a reservation, on TableCheck. Courses are about ¥10,000-16,000. Called 焼鳥 燦然 on the map.",
   "https://maps.google.com/?cid=17655392979059327079", "焼鳥 燦然 大阪", 34.6882325, 135.5140416),
  ("food", "Hakuundai Tsuruhashi", "Tsuruhashi", [],
-  "Korean-style wagyu BBQ by Tsuruhashi Station. It's closed on Mon Nov 16 and Tue Nov 17 this year, so it's one for later in the week.",
+  'Korean-style wagyu BBQ by Tsuruhashi Station.',
   "https://maps.google.com/?cid=12485286075232686059", "白雲台 鶴橋駅前店", 34.6654764, 135.5300442),
  ("food", "Hakuundai Grand Front", "Umeda, by Osaka Station", [],
   "The same Korean-style wagyu BBQ, in Grand Front Osaka. Easy to combine with shopping in Umeda.",
@@ -210,11 +195,11 @@ OS_NEW = [
  ("drinks", "Nikai no Oasis KITTE Osaka", "Umeda, by Osaka Station", [],
   "An izakaya in KITTE Osaka, next to Osaka Station. Saved without a note.",
   "https://maps.google.com/?cid=12350169142246624256", "ニカイノオアシス KITTE大阪", 34.7004907, 135.4941224),
- ("coffee", "Spectacle Kitahama", "Kitahama, by the hotel", ["Low energy"],
-  "A brunch place for the days we wake up late. A few minutes' walk from the hotel.",
+ ("coffee", "Spectacle Kitahama", 'Kitahama', ["Low energy"],
+  'A brunch place for the days we wake up late.',
   "https://maps.google.com/?cid=2246540390906561902", "Spectacle Kitahama", 34.6903488, 135.5093264),
- ("coffee", "Rivoli", "Kitahama, by the hotel", [],
-  "For an early morning coffee and breakfast, a few minutes from the hotel. Opens at 7:00 on weekdays. Called 珈琲専門店 リヴォリ on the map.",
+ ("coffee", "Rivoli", 'Kitahama', [],
+  'For an early morning coffee and breakfast. Opens at 7:00 on weekdays. Called 珈琲専門店 リヴォリ on the map.',
   "https://maps.google.com/?cid=8434763051379690132", "珈琲専門店 リヴォリ 北浜", 34.6877242, 135.5074885),
  ("coffee", "Mansarde", "Nakazakichō", ["Late night"],
   "Coffee in the daytime and drinks at night. It's a late-night cafe, so check the hours before a daytime visit. Called 深夜喫茶マンサルド on the map.",
@@ -259,7 +244,7 @@ OS_NEW = [
   "A second-hand shop. There are two 2nd Street branches here, a minute apart.",
   "https://maps.google.com/?cid=11751890896027012926", "2nd Street Umeda", 34.707777, 135.499292),
 ]
-P += [(c, n, a, odist(la, lo), t, d, m, photos_q, la, lo) for c, n, a, t, d, m, photos_q, la, lo in OS_NEW]
+P += [(c, n, a, "", t, d, m, photos_q, la, lo) for c, n, a, t, d, m, photos_q, la, lo in OS_NEW]
 
 # ---- Osaka, added from the updated shared list (v1.27, Nov 9). Hours from Tabelog, Google Maps and official pages. ----
 OS_NEW2 = [
@@ -294,7 +279,7 @@ OS_NEW2 = [
   "Very tasty ramen. Open 11:00-23:00. Called ラーメン大戦争 (Ramen Great War) on the map.",
   "https://maps.google.com/?cid=8915440512334384111", "ラーメン大戦争 せんば心斎橋", 34.679132, 135.501517),
  ("food", "Jigri", "Honmachi", [],
-  "Want to try: tasty Nepali and Indian food. Lunch and dinner, open every day.",
+  'Tasty Nepali and Indian food. Lunch and dinner, open every day.',
   "https://maps.google.com/?cid=10568670449972824147", "JIGRI 本町 インド料理", 34.680623, 135.50512),
  ("food", "Sushi Kazenogi", "Nagahoribashi, Shinsaibashi", ["Book ahead", "Pricier"],
   "Saved without a note. An omakase sushi counter, about ¥20,000-30,000 each, with seatings at 18:00 and 21:00, so it needs a reservation. Called 鮨 かぜのぎ on the map.",
@@ -315,13 +300,13 @@ OS_NEW2 = [
   "Tempura. From 17:00 on weekdays, and closed on Wednesdays. Called 天ぷら たろじろう on the map.",
   "https://maps.google.com/?cid=907054262902049026", "天ぷら たろじろう 難波", 34.667898, 135.503683),
  ("food", "298 Wagyu buffet", "Namba, also Shinsaibashi, Umeda", [],
-  "Want to go: all-you-can-eat wagyu yakiniku for about ¥3,000. Branches in Namba, Shinsaibashi and Umeda. Namba is open 16:00-23:00.",
+  'All-you-can-eat wagyu yakiniku for about ¥3,000. Branches in Namba, Shinsaibashi and Umeda. Namba is open 16:00-23:00.',
   "https://maps.google.com/?cid=8898642544938448144", "焼肉 298 難波", 34.668099, 135.503607),
  ("food", "Wagyu-en", "Nipponbashi, by Namba", ["Pricier"],
   "Very good quality BBQ, a bit pricey. Charcoal grill. Dinner 17:00-23:00 every day, lunch too except on Mondays. Called 炭火焼肉 和牛苑 on the map.",
   "https://maps.google.com/?cid=13342304328523211271", "炭火焼肉 和牛苑", 34.665897, 135.505501),
  ("food", "Third Eye", "Ebisuchō, near Shinsekai", [],
-  "Indian and Nepali food. Want to try the Ebisuchō one. Two more branches on our list, near Kitashinchi and in Tamatsukuri. Open 11:00-24:00.",
+  'Indian and Nepali food, at the Ebisuchō branch. Two more branches on our list, near Kitashinchi and in Tamatsukuri. Open 11:00-24:00.',
   "https://maps.google.com/?cid=11544978349821835050", "Third Eye 恵美須町", 34.654076, 135.506751),
  ("food", "Sakura (Pabitra)", "Kishinosato", [],
   "Indian and Nepali food. Very tasty, and not pre-made. Open 11:00-23:00.",
@@ -363,7 +348,7 @@ OS_NEW2 = [
   "A nice evening city view, in a quiet residential area. A short walk from Ishikiri Shrine.",
   "https://maps.google.com/?cid=10055264928785340080", "東石切公園 夜景", 34.680685, 135.651537),
 ]
-P += [(c, n, a, odist(la, lo), t, d, m, photos_q, la, lo) for c, n, a, t, d, m, photos_q, la, lo in OS_NEW2]
+P += [(c, n, a, "", t, d, m, photos_q, la, lo) for c, n, a, t, d, m, photos_q, la, lo in OS_NEW2]
 
 # ---- Osaka, nine more from the shared list (v1.30, Nov 17). Hours from Tabelog, Google Maps and official pages. ----
 OS_NEW3 = [
@@ -395,18 +380,16 @@ OS_NEW3 = [
   "Saved without a note. An art-supplies shop and gallery by the paint maker Holbein, open 11:00-18:00.",
   "https://maps.google.com/?cid=2484247879371500556", "ホルベイン アートスペース 上本町", 34.6678242, 135.5177901),
 ]
-P += [(c, n, a, odist(la, lo), t, d, m, photos_q, la, lo) for c, n, a, t, d, m, photos_q, la, lo in OS_NEW3]
+P += [(c, n, a, "", t, d, m, photos_q, la, lo) for c, n, a, t, d, m, photos_q, la, lo in OS_NEW3]
 
 OSAKA = dict(
-    key="osaka", name="Osaka", jp="大阪", stop=1, dates="Nov 16-20", nights="4 nights",
+    key="osaka", name="Osaka", jp="大阪",
     sub="curry, coffee, takoyaki &amp;<br>a torii with a view", art="osaka",
-    hotel=HOTEL, hotel_name="Best Western Plus Hotel Fino Osaka Kitahama", hotel_note="by Kitahama station",
-    day1=("Day 1 · Mon Nov 16", "Late arrival, so just a late dinner. Easiest is something near the hotel. With energy left, the Namba bars are about 2.5 km away, a short taxi ride."),
-    planner="Days 2-4", places=P, areas=AREAS,
+    planner="Places", places=P, areas=AREAS,
     leads={**{k: v["lead"] for k, v in CATS.items()},
            "food": "Curry, burgers, takoyaki, sushi, oden, yakiniku, sukiyaki and fried-everything, for whatever the mood is.",
            "sweets": "Crème brûlée, waffles and truffle salt bread, mostly around Umeda.",
-           "coffee": "Osaka does great coffee. Honmachi has three of these within a few minutes' walk, and three more are right by the hotel.",
+           "coffee": "Osaka does great coffee. Honmachi has three of these within a few minutes' walk, and there are more around Kitahama.",
            "drinks": "Bars and izakaya. The Namba ones are a few minutes apart, so they work as a little bar crawl.",
            "sights": "Nightlife, a castle, a museum garden, and half-day trips into the hills.",
            "shop": "Clothes, vintage and second-hand shops, mostly around Umeda and Namba. LUCUA is the big one."},
@@ -421,24 +404,16 @@ OSAKA = dict(
                      ("NAMBA", 34.6640, 135.4920, "end"), ("SHINSEKAI", 34.6505, 135.5000, "end"),
                      ("TENNŌJI", 34.6430, 135.5195, "start"), ("KISHINOSATO", 34.6338, 135.4945, "end"),
                      ("CASTLE", 34.6905, 135.5262, "middle")],
-             outliers=[("Shubodai", 7, "↑ Shubodai · 17 km north"), (["Ishikiri Tsurugiya Jinja", "Ishikiri Sando", "Higashi Ishikiri Park", "Hiraoka Park", "Nukatayama viewpoint"], 86, "East hills · 13-14 km →", "right", "above"),
-                       (["Yakiniku Gen", "Wankarubi Plus Taisho"], 121, "← 4-5 km west", "left")]),
+             outliers=[("Shubodai", 7, "↑ Shubodai, north"), (["Ishikiri Tsurugiya Jinja", "Ishikiri Sando", "Higashi Ishikiri Park", "Hiraoka Park", "Nukatayama viewpoint"], 86, "East hills →", "right", "above"),
+                       (["Yakiniku Gen", "Wankarubi Plus Taisho"], 121, "← West", "left")]),
 )
 
-SH_HOTEL = {"name": "Dormitory Sandanya Guesthouse", "lat": 33.6662113, "lon": 135.3368365,
-            "maps": "https://maps.app.goo.gl/6sgeUW4YiEcYHqxr9"}
-
-def dist(lat, lon, hotel=SH_HOTEL):
-    d = km((hotel["lat"], hotel["lon"]), (lat, lon))
-    s = f"{d:.1f} km"
-    return s + (" · walk" if d < 1.2 else "")
-
 SH_RAW = [
- ("food", "Tsumugi Cafe", "By the guesthouse", [],
-  "A highly rated local cafe. Not tried yet. A few minutes' walk from the guesthouse, so an easy breakfast or lunch.",
+ ("food", "Tsumugi Cafe", 'Senjojiki', [],
+  'A highly rated local cafe near Senjojiki. An easy breakfast or lunch.',
   "https://maps.app.goo.gl/cVsnAEcKvUkGaXHL8", "Tsumugi Cafe Shirahama", 33.668306, 135.334818),
  ("food", "Miyuki Sushi", "Near Saki-no-yu", [],
-  "An interesting sushi restaurant we haven't tried yet. One to check out for dinner.",
+  'An interesting sushi restaurant. One to check out for dinner.',
   "https://maps.app.goo.gl/1zX18KPgxKSMuwFJ8", "Miyuki Sushi Shirahama", 33.6750843, 135.3402668),
  ("sights", "Senjojiki Rock Plateau", "Shirahama coast", ["Outdoors", "Photo spot"],
   "A famous scenic spot. Wide, flat rock runs down to the sea, with big ocean views. The name means 1,000 tatami mats, after its size.",
@@ -446,13 +421,13 @@ SH_RAW = [
 ]
 SH_RAW += [
  ('must', 'Dakishimetai', 'Near Saki-no-yu', ['Must-go'],
-  'Must go. Tasty ramen, and the big shrimp ramen is the one we want. Their signature bowl is a sea bream tantanmen. Inside the Key Terrace Hotel Seamore. Lunch 11:00-15:00, dinner 17:00-22:00.',
+  'Must go. Tasty ramen, and the big shrimp ramen is the one to get. Their signature bowl is a sea bream tantanmen. Inside the Key Terrace Hotel Seamore. Lunch 11:00-15:00, dinner 17:00-22:00.',
   'https://maps.google.com/?cid=10240352576288176698', 'Dakishimetai ramen Shirahama', 33.674535999999996, 135.33741179999998),
  ('must', 'Yakiniku Man', 'Shirahama town', ['Must-go'],
   'Must go for Japanese BBQ (yakiniku). Opens for dinner from 16:30. Called 南紀白浜 焼肉萬 on the map.',
   'https://maps.google.com/?cid=4356415629714341682', '南紀白浜 焼肉萬', 33.6832646, 135.3485744),
  ('must', 'Toretore Market', 'Katata, east of town', ['Must-go', 'Quick bite'],
-  'Must go. The whole tuna cutting show is usually around 11:00, but the time can shift, so check the board. Fresh tuna, seafood and wagyu, with BBQ seats where you can grill what you buy. Go in the morning and take food home too. A short taxi ride from the guesthouse.',
+  'Must go. The whole tuna cutting show is usually around 11:00, but the time can shift, so check the board. Fresh tuna, seafood and wagyu, with BBQ seats where you can grill what you buy. Go in the morning and take food home too.',
   'https://maps.google.com/?cid=7938307802199390379', 'Toretore Market tuna cutting', 33.6813502, 135.3752515),
  ('food', 'Ikesu Warouda / Sushi Yata', 'Near Saki-no-yu', ['Book ahead', 'Photo spot'],
   'Omakase or set meals with an amazing sunset and sea view. Needs a reservation. In the same hotel building as Dakishimetai.',
@@ -470,13 +445,13 @@ SH_RAW += [
   'A small izakaya for dinner with drinks, with grilled seafood at the counter. Opens at 16:00.',
   'https://maps.google.com/?cid=7785594314647488227', '大衆酒場 長久 白浜', 33.6795273, 135.34422469999998),
  ('onsen', 'Saki-no-Yu', 'On the rocks by the sea', ['Outdoors', 'Photo spot'],
-  "A historic public hot spring right on the rocks, open to the sea. One we really want to try. Open every day 8:00-17:00 (last entry 16:30), ¥500. No soap or shampoo and nowhere to wash, so shower first, then wash at Muronoyu next door. Sunset is about 16:52, so get there by 16:00.",
+  'A historic public hot spring right on the rocks, open to the sea. Open every day 8:00-17:00 (last entry 16:30), ¥500. No soap or shampoo and nowhere to wash, so shower first, then wash at Muronoyu next door. In late autumn the sun sets just before closing time.',
   'https://maps.google.com/?cid=17602803442712138027', 'Sakinoyu Shirahama onsen', 33.676823999999996, 135.3369842),
  ('onsen', 'Hamachidori-no-yu Kaishu', 'Seaside hotel', ['Low energy'],
-  'Our pick for a day-visit hot spring, in a seaside hotel. Bath only 17:00-21:00, about ¥2,000, but not on Saturdays, Sundays or the day before a holiday, so not Nov 21 or 22. A dinner plan with the bath (Rakuten Travel) works on any day.',
+  'Our pick for a day-visit hot spring, in a seaside hotel. Bath only 17:00-21:00, about ¥2,000, but not on Saturdays, Sundays or the day before a holiday. A dinner plan with the bath (Rakuten Travel) works on any day.',
   'https://maps.google.com/?cid=3390272157845678808', 'Hamachidori no yu Kaishu bath', 33.673034, 135.334343),
  ('sights', 'Ura-Senjojiki', 'Next to Senjojiki', ['Outdoors', 'Photo spot'],
-  'The quieter rock shelf next to Senjojiki, a short walk from the guesthouse. Called 裏千畳敷 on the map.',
+  'The quieter rock shelf next to Senjojiki. Called 裏千畳敷 on the map.',
   'https://maps.google.com/?cid=12856806204964319956', '裏千畳敷 白浜', 33.6689484, 135.33135099999998),
  ('sights', 'Kumano Sansho Shrine', 'Shirahama town', [],
   "A local shrine in town, saved without a note. A quick stop if we're passing.",
@@ -519,20 +494,19 @@ SH_RAW += [   # added from our updated Shirahama list (v1.33, Nov 21); hours fro
   'A clothing shop in the same row as Mame no Yu. 11:30-19:30.',
   'https://maps.google.com/?cid=5512672471732596135', 'Virtual Market 白浜', 33.682576, 135.346375),
 ]
-SH_P = [(c, n, a, dist(la, lo), t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in SH_RAW]
+SH_P = [(c, n, a, "", t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in SH_RAW]
 
 SHIRAHAMA = dict(
-    key="shirahama", name="Shirahama", jp="白浜", stop=2, dates="Nov 20-23", nights="3 nights",
+    key="shirahama", name="Shirahama", jp="白浜",
     sub="sea views, sushi &amp;<br>rocks by the ocean", art="shirahama",
-    hotel=SH_HOTEL, hotel_name="Dormitory Sandanya Guesthouse", hotel_note="about 800 m from Senjojiki",
-    day1=("Getting around", "Most places are within about 2 km of the guesthouse; the north beach spots are about 3 km. The Meiko bus loop links the station, Shirarahama, Yuzaki (for Saki-no-Yu) and Sandanbeki: ¥150 per short hop, ICOCA and Suica work. Toretore Market is about 4 km away, a short taxi ride."),
-    planner="Options", places=SH_P,
-    areas=[("By the guesthouse · Senjojiki", "under 1 km", ["Tsumugi Cafe", "Ura-Senjojiki", "Senjojiki Rock Plateau", "Hamachidori-no-yu Kaishu"]),
-           ("Saki-no-yu & the harbour", "1-1.3 km", ["Dakishimetai", "Ikesu Warouda / Sushi Yata", "TETTI Bakery & Cafe", "Miyuki Sushi", "Saki-no-Yu", "Muronoyu", "Ban-ya"]),
-           ("Shirahama town", "1.5-2.5 km", ["Popular Bar Chokyu", "Shirarayu", "Mame no Yu", "Virtual Market", "Tsukumo", "Yakiniku Man", "Misago", "Kumano Sansho Shrine", "Sumibi Dining Hayate", "Chosei no Yu"]),
-           ("North · Engetsu & Rinkai", "2.9-3.2 km", ["Sangosho", "Pizzeria Pescatore", "To'ori-nuke Rock"]),
-           ("Toretore Market", "4 km", ["Toretore Market"]),
-           ("Day trip · Kumano Kodo", "21 km", ["Kumano Kodo Nakahechi"])],
+    info=("Getting around", "Most places in town are within a few kilometres of each other. The Meiko bus loop links the station, Shirarahama, Yuzaki (for Saki-no-Yu) and Sandanbeki: ¥150 per short hop, ICOCA and Suica work. Toretore Market is a short taxi ride from town."),
+    planner="Places", places=SH_P,
+    areas=[("Senjojiki", ["Tsumugi Cafe", "Ura-Senjojiki", "Senjojiki Rock Plateau", "Hamachidori-no-yu Kaishu"]),
+           ("Saki-no-yu & the harbour", ["Dakishimetai", "Ikesu Warouda / Sushi Yata", "TETTI Bakery & Cafe", "Miyuki Sushi", "Saki-no-Yu", "Muronoyu", "Ban-ya"]),
+           ("Shirahama town", ["Popular Bar Chokyu", "Shirarayu", "Mame no Yu", "Virtual Market", "Tsukumo", "Yakiniku Man", "Misago", "Kumano Sansho Shrine", "Sumibi Dining Hayate", "Chosei no Yu"]),
+           ("North · Engetsu & Rinkai", ["Sangosho", "Pizzeria Pescatore", "To'ori-nuke Rock"]),
+           ("Toretore Market", ["Toretore Market"]),
+           ("Day trip · Kumano Kodo", ["Kumano Kodo Nakahechi"])],
     leads={"must": "Ramen, BBQ and the tuna market.",
            "food": "Sushi with a sunset view, cheap local sashimi, lobster, wood-fired pizza, skewers and a cafe.",
            "coffee": "Breakfast and specialty coffee, a bakery with a sea view and a small cafe.",
@@ -540,32 +514,20 @@ SHIRAHAMA = dict(
            "onsen": "Shirahama is a hot spring town. Three public baths, a day spa and one hotel bath for a day visit.",
            "sights": "The rocky coast is the main event.",
            "shop": "A clothing shop in town.",
-           "trips": "The Kumano Kodo pilgrimage trails are inland from Shirahama. The Wakayama city options now have their own tab."},
+           "trips": "The Kumano Kodo pilgrimage trails are inland from Shirahama."},
     icons={"food": "sushi"}, titles={"food": "Food", "trips": "Day trip"},
     map=dict(k=34.0, W=100.0, H=132.0, scale_km=0.5, scale_lbl="500 m", ycenter_shift=4,
              labels=[("PACIFIC OCEAN", 33.6870, 135.3296, "start")],
-             outliers=[("Kumano Kodo Nakahechi", 8, "Kumano Kodo 21 km →", "right"),
-                       ("Toretore Market", 16, "Toretore 4 km →", "right")]),
+             outliers=[("Kumano Kodo Nakahechi", 8, "Kumano Kodo →", "right"),
+                       ("Toretore Market", 16, "Toretore →", "right")]),
 )
-
-KY_HOTEL = {"name": "Hotel ZIZI Horikawa Gojo", "lat": 34.9976817, "lon": 135.7540521,
-            "maps": "https://maps.app.goo.gl/jgtEtLKyQvY8QCyL6"}
-
-KY_HOTEL2 = {"name": "Kyoto Plaza Hotel Kintetsu Jujo", "lat": 34.9734786, "lon": 135.7472537,
-             "maps": "https://maps.app.goo.gl/QCL8hgja5Wy7ZZxy6"}
-
-def kdist(lat, lon, note=""):
-    d1 = km((KY_HOTEL["lat"], KY_HOTEL["lon"]), (lat, lon))
-    d2 = km((KY_HOTEL2["lat"], KY_HOTEL2["lon"]), (lat, lon))
-    s = f"{d1:.1f} km / {d2:.1f} km"
-    return s + (f" · {note}" if note else "")
 
 KY_RAW = [
  ("must", "Ramen Mugyu Vol. 2", "Karasuma Takoyakushi", ["Must-go", "Queue"],
   "Amazing ramen with an amazing chicken broth. We've been before and it's a must-visit. There's always a queue.",
   "https://maps.app.goo.gl/MTMqmLb44jYt3tQr7", "Ramen Mugyu Kyoto chicken", 35.006548, 135.7602896, ""),
  ("must", "Rokkaku Ace", "Rokkaku, downtown", ["Must-go", "Book ahead", "Late night"],
-  "A very famous izakaya. We couldn't get in last time, so it's a must-visit this trip, and this time we have a reservation.",
+  'A very famous izakaya, and a must-visit. Hard to get in without a reservation.',
   "https://maps.app.goo.gl/t3BPCqP94pLCnFpY8", "Rokkaku Ace Kyoto izakaya", 35.0074364, 135.7638627, ""),
  ("food", "Kyogoku Kaneyo", "Shinkyogoku, downtown", [],
   "Unagi (grilled eel over rice). We've been before. Really tasty and pretty old school.",
@@ -592,7 +554,7 @@ KY_RAW = [
   "A matcha sweets cafe, with matcha food too. One of us has tried it, and the other should. Yasaka Shrine is a short walk away.",
   "https://maps.app.goo.gl/qP44cdyMzwYrJ8hZA", "Itoh Kyuemon Gion Shijo matcha", 35.0036759, 135.7731794, ""),
  ("sights", "Kinkaku-ji", "Kita, northwest Kyoto", ["Must-go", "Photo spot"],
-  "The Golden Pavilion. We couldn't make it last time, so it's a must-visit this trip.",
+  'The Golden Pavilion. A must-visit.',
   "https://maps.app.goo.gl/C7yMTuzNasRxVTK87", "Kinkakuji autumn", 35.03937, 135.7292431, ""),
  ("sights", "Yasaka Shrine", "Gion", ["Late night", "Photo spot", "Outdoors"],
   "Right in the city. We've been here at night before and it's lit up, so it's great for night photos.",
@@ -601,13 +563,13 @@ KY_RAW = [
   "A huge Buddhist temple. Should be good for autumn leaves photos.",
   "https://maps.app.goo.gl/42GvsGz7u1fjYyRs8", "Nanzenji autumn leaves", 35.0114138, 135.7944841, ""),
  ("sights", "Anraku-ji", "Shishigatani, east Kyoto", ["Outdoors", "Photo spot"],
-  "A small, cute temple we saw in a travel video. Nice in the fall. It only opens on weekends and holidays in November, which on our dates means Mon Nov 23 (a public holiday) or Sun Nov 29.",
+  'A small, cute temple we saw in a travel video. Nice in the fall. In November it only opens on weekends and public holidays.',
   "https://maps.app.goo.gl/98J73Gu88dbsEw5i9", "Anrakuji Shishigatani autumn", 35.0216167, 135.7966367, ""),
  ("sights", "Tōfuku-ji", "Higashiyama, south Kyoto", ["Outdoors", "Photo spot"],
   "A large, old temple. Should also be great for autumn photos.",
   "https://maps.app.goo.gl/J86VZzDy6UqLb7Jm8", "Tofukuji autumn leaves", 34.976025, 135.7737627, ""),
  ("sights", "Arashiyama Yusai-Tei", "Arashiyama", ["Photo spot", "Book ahead"],
-  "An art gallery we saw in a travel video, super nice for photos. It was closed on our last trip. In the second half of November it's reservation only, with timed tickets bought online.",
+  "An art gallery we saw in a travel video, super nice for photos. In the second half of November it's reservation only, with timed tickets bought online.",
   "https://maps.app.goo.gl/BxhAA4TK4mPumWgk7", "Arashiyama Yusai-tei gallery", 35.0141337, 135.6709556, ""),
  ("sights", "Jōjakkō-ji", "Arashiyama", ["Outdoors", "Photo spot"],
   "A temple in Arashiyama. Should be good for autumn leaves photos, and pairs with Yusai-Tei.",
@@ -627,7 +589,7 @@ KY_RAW += [
   "A popular cafe with walls of books. A calm place to sit for a while.",
   "https://maps.google.com/?cid=9811042860654385097", "Cafe Bibliotic Hello Kyoto", 35.0137, 135.7642, ""),
  ("sights", "Kiyomizu-dera", "Higashiyama", ["Photo spot", "Late night"],
-  "The temple with the famous wooden stage over the hillside. Its autumn light-up runs Nov 21-30: open until 21:30 (last entry 21:00), no booking needed, with the normal ¥500 ticket.",
+  'The temple with the famous wooden stage over the hillside. It has an autumn night light-up in late November (2026: Nov 21-30, open until 21:30, last entry 21:00, no booking needed, normal ¥500 ticket).',
   "https://maps.google.com/?cid=7111013964196361402", "Kiyomizudera autumn illumination", 34.9947, 135.7847, ""),
  ("sights", "Ginkaku-ji", "Sakyo, east Kyoto", ["Outdoors", "Photo spot"],
   "The Silver Pavilion and its garden. The Philosopher's Path starts here and runs south past Anraku-ji towards Nanzen-ji, so they make a good walk together.",
@@ -712,7 +674,7 @@ KY_RAW += [   # Arashiyama, Shimogamo and Ichijoji, from our second Kyoto list (
   "A small temple that's beautiful in the fall.",
   "https://maps.google.com/?cid=12416482612466603590", "Gohodo Benzaiten Arashiyama autumn", 35.02746, 135.66870, ""),
  ("sights", "Enrian", "Saga, Arashiyama", ["Must-go", "Photo spot"],
-  "Must visit. A nice small temple that's open only in the fall, with a great garden in autumn colours. Last year it opened Nov 1-Dec 7. Open 9:00-16:00.",
+  "Must visit. A nice small temple that's open only in the fall, with a great garden in autumn colours. Usually open from early November to early December (2025: Nov 1-Dec 7). Open 9:00-16:00.",
   "https://maps.google.com/?cid=8700190627802613877", "Enrian temple autumn", 35.02301, 135.67084, ""),
  ("food", "Azasino", "Saga, Arashiyama", [],
   "A small restaurant with tasty tempura and a very tasty scallop porridge. Open 11:00-17:00.",
@@ -721,7 +683,7 @@ KY_RAW += [   # Arashiyama, Shimogamo and Ichijoji, from our second Kyoto list (
   "A great place for matcha and coffee. Open 9:00-16:00.",
   "https://maps.google.com/?cid=15977811235743201679", "Tea and Coffee Hijiri Arashiyama", 35.02645, 135.66668, ""),
  ("sweets", "Ayuchaya Hiranoya", "Saga, Arashiyama", ["Low energy"],
-  "A small cafe. We came here in 2025 for sakuramochi. Great if we can go.",
+  'A small cafe. We came here in 2025 for sakuramochi.',
   "https://maps.google.com/?cid=16354182944484011586", "Ayuchaya Hiranoya", 35.02849, 135.66237, ""),
  ("sweets", "Kamo Mitarashi Chaya", "Shimogamo", ["Quick bite"],
   "An old, famous teahouse with traditional dango sweets. Closed Wednesdays.",
@@ -748,11 +710,11 @@ KY_RAW += [   # Arashiyama, Shimogamo and Ichijoji, from our second Kyoto list (
   "Must go. A sweets restaurant run by a husband and wife: one is a Japanese sweets chef, the other a western pastry chef. They have some savoury food too. Closed Wednesdays.",
   "https://maps.google.com/?cid=9585284087943822204", "一乗寺中谷", 35.04370, 135.79249, ""),
  ("sights", "Enkōji", "Ichijōji", ["Must-go", "Photo spot"],
-  "A huge and really beautiful temple complex. Must go this time, we haven't been before. Open 9:00-17:00.",
+  'A huge and really beautiful temple complex. Must go. Open 9:00-17:00.',
   "https://maps.google.com/?cid=16379541971888387186", "Enkoji Kyoto autumn", 35.04509, 135.79707, ""),
 ]
 KY_RAW += [   # from the "Kyoto FOOD" Google Maps list (v1.10); descriptions from its notes
- ('must', 'Kaneko', 'Gojo, by hotel 1', ['Must-go', 'Book ahead'],
+ ('must', 'Kaneko', 'Gojo', ['Must-go', 'Book ahead'],
   'Must go for BBQ, grilled at the table on a shichirin charcoal grill. Called Shichirin Yaki Kaneko on TableCheck.',
   'https://maps.google.com/?cid=8757418225353112476', 'Kaneko yakiniku Kyoto', 34.99934, 135.75663, ""),
  ('must', 'Ibushidori Ichika', 'Downtown', ['Must-go'],
@@ -768,7 +730,7 @@ KY_RAW += [   # from the "Kyoto FOOD" Google Maps list (v1.10); descriptions fro
   'An Arashiyama lunch option: a tofu set. Called 豆腐料理 松ヶ枝 on the map.',
   'https://maps.google.com/?cid=12664856289804429370', '豆腐料理 松ヶ枝 嵐山', 35.01375, 135.67716, ""),
  ('food', 'Nippon Ramen Rin', 'Downtown', [],
-  'Chicken ramen. One we really want to go to.',
+  'Chicken ramen.',
   'https://maps.google.com/?cid=18388905471796040790', 'Nippon Ramen Rin Kyoto', 35.00485, 135.76136, ""),
  ('food', 'Kikyo Sushi', 'North of Nijo Castle', ['Book ahead'],
   'Sushi, needs a reservation. Called 桔梗寿司 on the map.',
@@ -777,13 +739,13 @@ KY_RAW += [   # from the "Kyoto FOOD" Google Maps list (v1.10); descriptions fro
   "A family place for drinks and food. No English, so it's a real local experience. Called コモゴモ ジュラク on the map.",
   'https://maps.google.com/?cid=9100926559985317620', 'コモゴモ ジュラク 京都', 35.01567, 135.73961, ""),
  ('food', 'Kaidashi Menkitada', 'Kyoto Station', [],
-  'Ramen with a clam soup. One we really want to go to.',
+  'Ramen with a clam soup.',
   'https://maps.google.com/?cid=17089015779610438882', 'Kaidashi Menkitada Kyoto', 34.98727, 135.75475, ""),
  ('food', 'Mensho Ichiryu Manbai', 'Kawaramachi', [],
   'Ramen. Called 麵匠 一粒萬倍 on the map.',
   'https://maps.google.com/?cid=17621976321265713533', '麺匠 一粒万倍 河原町', 35.00807, 135.7698, ""),
  ('food', 'Saito', 'North, near Shimogamo', [],
-  'Katsu don and udon. One we really want to go to.',
+  'Katsu don and udon.',
   'https://maps.google.com/?cid=2636866832040640103', 'Saito udon Kyoto katsudon', 35.04409, 135.76843, ""),
  ('food', 'Toriya Hitomi', 'Sanjo, by the river', ['Book ahead'],
   'Top stick BBQ (yakitori), with a Michelin Bib Gourmand. Call to reserve; English is OK. Dinner 18:00-23:00, closed Wednesdays.',
@@ -809,8 +771,8 @@ KY_RAW += [   # from the "Kyoto FOOD" Google Maps list (v1.10); descriptions fro
  ('food', 'Ginjo Ramen Kubota', 'Near Kyoto Station', [],
   'Dry ramen, udon style.',
   'https://maps.google.com/?cid=3178078462438394485', 'Ginjo Ramen Kubota Kyoto', 34.99294, 135.75526, ""),
- ('food', 'Bajitofu', 'Shijo, near hotel 1', ['Late night'],
-  'Stick BBQ (yakitori). 18:00-24:00, closed Sundays and public holidays, so not on Mon Nov 23. Called 馬耳東風 on the map.',
+ ('food', 'Bajitofu', 'Shijo', ['Late night'],
+  'Stick BBQ (yakitori). 18:00-24:00, closed Sundays and public holidays. Called 馬耳東風 on the map.',
   'https://maps.google.com/?cid=13522540752866942961', 'Bajitofu Kyoto', 35.00398, 135.75817, ""),
  ('sweets', 'Itoh Kyuemon Kyoto Station', 'Kyoto Station', ['Quick bite'],
   'The Itoh Kyuemon matcha shop at Kyoto Station, saved without a note.',
@@ -833,7 +795,7 @@ KY_RAW += [   # from the "Kyoto FOOD" Google Maps list (v1.10); descriptions fro
  ('food', 'Muro', 'Nijo, west of downtown', [],
   'Oden.',
   'https://maps.google.com/?cid=15469364698640412946', 'Muro oden Kyoto', 35.00478, 135.74782, ""),
- ('food', 'Miyakoyasai Kamo', 'Karasuma, near hotel 1', ['Low energy'],
+ ('food', 'Miyakoyasai Kamo', 'Karasuma', ['Low energy'],
   'Breakfast with lots of vegetables: a veggie buffet 7:00-9:00 (last order 8:30), ¥650, no numbered ticket needed anymore. Also lunch and dinner. The Kyoto Station branch on our list does lunch and dinner only, no breakfast.',
   'https://maps.google.com/?cid=3548602296839396831', 'Miyakoyasai Kamo Karasuma breakfast', 35.00243, 135.76116, ""),
  ('food', 'Go-En Kyoto Wagyu', 'Downtown', [],
@@ -861,7 +823,7 @@ KY_RAW += [   # from the "Kyoto FOOD" Google Maps list (v1.10); descriptions fro
   'Sushi.',
   'https://maps.google.com/?cid=12956203829752241514', 'Sushidokoro Susabiyu Kyoto', 35.00128, 135.76047, ""),
  ('food', 'Yamamoto Menzou', 'Okazaki', [],
-  'Top udon in a Japanese ranking. Open 11:00-18:00. Closed Thursdays, and on the 4th Wednesday of the month, which is Nov 25.',
+  'Top udon in a Japanese ranking. Open 11:00-18:00. Closed Thursdays, and on the 4th Wednesday of the month.',
   'https://maps.google.com/?cid=6861482635893519122', 'Yamamoto Menzou udon', 35.01426, 135.7848, ""),
  ('drinks', 'Akagakiya', 'Sanjo, by the river', ['Late night'],
   'An old, well-known izakaya, saved without a note. 17:00-23:00, closed Sundays.',
@@ -881,21 +843,21 @@ KY_RAW += [   # added from the updated Kyoto list (v1.31, Nov 17); hours from Go
   'A nice river spot, where the Kamo and Takano rivers meet, with turtle-shaped stepping stones. Free, any time.',
   'https://maps.google.com/?cid=16834291125497996009', '鴨川デルタ 飛び石', 35.029858, 135.771764, ""),
  ('sights', 'Rurikō-in', 'Yase, northeast', ['Book ahead', 'Autumn leaves'],
-  'A nice temple with a garden view, famous for maple leaves reflected in a lacquered desk. Open only in the special season (Oct 1 - Dec 13 this year), and from Nov 13 to Dec 6 only with a booking on its official site: 20-minute slots, 2 people per booking. 10:00-17:00, ¥2,000 each, cash on the day.',
+  'A nice temple with a garden view, famous for maple leaves reflected in a lacquered desk. Open only in special seasons, and in the busiest autumn weeks only with a booking on its official site (2026: open Oct 1-Dec 13, booking only Nov 13-Dec 6, 20-minute slots, 2 people per booking). 10:00-17:00, ¥2,000 each, cash on the day.',
   'https://maps.google.com/?cid=14438288919483822920', '瑠璃光院 秋', 35.063579, 135.808542, ""),
 ]
 KY_RAW += [   # added from our second Kyoto list (v1.32, Nov 17); hours from Google Maps and the shops' own pages
  ('food', 'Tsumugi Yakitori', 'Sanjo, east of the Kamo River', ['Late night'],
   'Stick barbecue: charcoal-grilled yakitori, with counter seats. Open 17:00-24:00 (last order 23:30), closed on Wednesdays. Called 炭火焼鳥つむぎ on the map.',
   'https://maps.google.com/?cid=13538023006996854244', '炭火焼鳥つむぎ 京都 三条', 35.009615, 135.774081, ""),
- ('food', 'Ito Okashi', 'Shijo Horikawa, by hotel 1', [],
+ ('food', 'Ito Okashi', 'Shijo Horikawa', [],
   'Salmon breakfast: a thick grilled salmon set with clay-pot rice, in an old machiya. Opens at 7:00. It takes bookings on TableCheck, and closing days vary. Called 京都 いとおかし on the map.',
   'https://maps.google.com/?cid=6183819244277642300', '京都 いとおかし 朝ごはん', 35.000079, 135.753903, ""),
  ('food', 'Nikomiya Gaku', 'Nishiki, west of Karasuma', [],
   'A family-run izakaya with slow-cooked stews (nikomi) and Kyoto side dishes. Lunch 11:30-13:30 (a pork miso soup set), dinner 18:00-22:00. No regular closing day. Called にこみや 岳 on the map.',
   'https://maps.google.com/?cid=17770333209587075630', 'にこみや 岳 京都', 35.00534, 135.753588, ""),
  ('food', 'Dashichazuke En', 'Kyoto Station, Kyoto Porta', ['Quick bite'],
-  'Tea rice (dashi chazuke), wanna try. In Kyoto Porta, under Kyoto Station, 11:00-22:00.',
+  'Tea rice (dashi chazuke). In Kyoto Porta, under Kyoto Station, 11:00-22:00.',
   'https://maps.google.com/?cid=17071848157202212563', 'だし茶漬け えん 京都ポルタ', 34.986807, 135.758574, ""),
  ('sweets', 'Manneken Kyoto Station', 'Kyoto Station', ['Quick bite'],
   'A very tasty waffle. In JR Kyoto Station, 9:00-21:00.',
@@ -910,18 +872,18 @@ KY_RAW += [   # added from our second Kyoto list (v1.32, Nov 17); hours from Goo
   'Fugu (pufferfish) sashimi, about 100 yuan (around ¥2,000) each, where the locals go. Two branches on our list: Kiyamachi (16:00-1:00) and Kyoto Porta at Kyoto Station (11:00-22:00).',
   'https://maps.google.com/?cid=5914616987405984452', 'ニューすしセンター 木屋町', 35.006634, 135.770603, ""),
  ('food', 'Ninenzaka Kamanza', 'Ninenzaka, Higashiyama', [],
-  'Eel restaurant, a hundred years old, can try. Also yuba, tofu and soba. Open 11:00-15:30 (later in the evening light-up season), closed on Tuesdays.',
+  'Eel restaurant, a hundred years old. Also yuba, tofu and soba. Open 11:00-15:30 (later in the evening light-up season), closed on Tuesdays.',
   'https://maps.google.com/?cid=1598032279306728821', '二年坂 釜座', 34.998866, 135.780733, ""),
 ]
 KY_RAW += [   # added from our Kyoto list on Dec 1 (v1.36); hours from Google Maps and the places' own listings
- ('shop', 'Kousaido', 'Shijo Karasuma, by hotel 1', [],
+ ('shop', 'Kousaido', 'Shijo Karasuma', [],
   'Our favorite incense store. A Kyoto incense maker\'s shop: incense, incense holders and room fragrances. 9:30-18:30. Called 香彩堂 on the map.',
   'https://maps.google.com/?cid=18005157726676026070', '香彩堂 京都 お香', 35.001171, 135.760693, ""),
  ('sights', 'Eikandō', 'Okazaki, by Nanzen-ji', ['Autumn leaves'],
-  'A temple famous for its autumn leaves. The autumn light-up runs until Dec 6: 17:30-20:30 (gate closes 21:00), ¥1,000. The daytime special exhibition is 9:00-16:00, ¥1,500. Day and night need separate tickets.',
+  'A temple famous for its autumn leaves, with an evening light-up in autumn (2026: until Dec 6, 17:30-20:30, gate closes 21:00, ¥1,000). The autumn daytime special exhibition is 9:00-16:00, ¥1,500. Day and night need separate tickets.',
   'https://maps.google.com/?cid=2060121541776026964', '永観堂 紅葉', 35.014854, 135.794159, ""),
  ('sights', 'Tō-ji', 'South of Kyoto Station', ['Autumn leaves'],
-  'A temple with a tall five-storey wooden pagoda. Open 8:00-17:00. The autumn light-up runs until Dec 13: 18:00-21:30 (last entry 21:00), with the pagoda reflected in the pond.',
+  "A temple with a tall five-storey wooden pagoda. Open 8:00-17:00. In autumn there's an evening light-up, with the pagoda reflected in the pond (2026: until Dec 13, 18:00-21:30, last entry 21:00).",
   'https://maps.google.com/?cid=15271193799445412112', '東寺 五重塔 ライトアップ', 34.980339, 135.747693, ""),
  ('sights', 'Pontochō alley', 'Between Kawaramachi and the Kamo River', ['Photo spot'],
   'A narrow alley of restaurants and bars along the Kamo River, lit by lanterns in the evening.',
@@ -936,43 +898,34 @@ KY_RAW += [   # added from our Kyoto list on Dec 1 (v1.36); hours from Google Ma
   'A classical music cafe (meikyoku kissa) with a bakery known for its walnut bread, by Demachiyanagi station. The bakery is closed on Wednesdays and Saturdays. Called 柳月堂 on the map.',
   'https://maps.google.com/?cid=13019845460634700925', '柳月堂 出町柳', 35.03016, 135.773668, ""),
 ]
-KY_P = [(c, n, a, kdist(la, lo, note), t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo, note in KY_RAW]
+KY_P = [(c, n, a, "", t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo, note in KY_RAW]
 
 KYOTO = dict(
-    key="kyoto", name="Kyoto", jp="京都", stop=3, dates="Nov 23-27", tabdates="Nov 23-27 · 29-Dec 2", nights="4 nights",
+    key="kyoto", name="Kyoto", jp="京都",
     sub="ramen, matcha &amp;<br>temples in autumn colours", art="kyoto",
-    hotel=KY_HOTEL, hotel_name="Hotel ZIZI Horikawa Gojo", hotel_note="1-2 km from downtown",
-    hotel2=KY_HOTEL2, hotel2_name="Kyoto Plaza Hotel Kintetsu Jujo", hotel2_note="by Kintetsu Jujo station, south of Kyoto Station",
-    hotel2_dates="Nov 29-Dec 2", hotel2_nights="3 nights",
-    day1=("Two stays in Kyoto", "Nov 23-27 at Hotel ZIZI, then Nov 29-Dec 2 at Kyoto Plaza Hotel Kintetsu Jujo, after Hikone. Each place shows two distances: from hotel 1 / from hotel 2."),
-    todo=[("Buy the discounted HARUKA ticket for the flight day, Dec 2: Kyoto to Kansai Airport for ¥2,700 instead of about ¥3,590, reserved seat included. "
-           "Only for foreign passports on a Temporary Visitor stay. It's sold online, not at the station, and works as a QR code on the phone.",
-           "Buy on Klook", "https://www.klook.com/en-US/activity/18400-jr-haruka-airport-express-train-tickets-osaka/"),
-          ("If we want Rurikō-in: from Nov 13 to Dec 6 it's by booking only, on the temple's official site (20-minute slots, ¥2,000 each, paid on the day).",
-           "Book Rurikō-in", "https://rurikoin.komyoji.com/")],
-    planner="Options", places=KY_P,
-    areas=[("By hotel 1 · Gojo, Shijo Karasuma", "0.3-1 km / 3-3.7 km", ["Kaneko", "Sushidokoro Susabiyu", "Miyakoyasai Kamo", "Bajitofu", "Nippon Ramen Rin", "Muro", "Utsuwa Monotsuki", "Ito Okashi", "Nikomiya Gaku", "Kousaido"]),
-           ("Downtown · Shijo / Teramachi", "1-2 km / 3.8-5 km", ["Ramen Mugyu Vol. 2", "Second House Cake Works", "Kitchen Gon Rokkaku", "Rokkaku Ace",
+    planner="Places", places=KY_P,
+    areas=[("Gojo, Shijo Karasuma", ["Kaneko", "Sushidokoro Susabiyu", "Miyakoyasai Kamo", "Bajitofu", "Nippon Ramen Rin", "Muro", "Utsuwa Monotsuki", "Ito Okashi", "Nikomiya Gaku", "Kousaido"]),
+           ("Downtown · Shijo / Teramachi", ["Ramen Mugyu Vol. 2", "Second House Cake Works", "Kitchen Gon Rokkaku", "Rokkaku Ace",
                                                     "Nishiki Market", "Naniwa Camera", "Kunton Akutagawa", "Micasadeco & Cafe", "Gyukatsu Kyoto Katsugyu",
                                                     "GEAR non-verbal theatre", "Kyogoku Kaneyo", "Honnō-ji", "Kyo-Motsunabe Kamehachi", "Cafe Bibliotic Hello!",
                                                     "Amam Dacotan", "Go-En Kyoto Wagyu", "To.", "Ibushidori Ichika", "Lignum"]),
-           ("Kawaramachi & Kiyamachi", "1.3-2.6 km / 3.4-5.3 km", ["Suba", "Menya Yuko", "Mensho Ichiryu Manbai", "Haku", "Akagakiya", "Toriya Hitomi", "Tsumugi Yakitori", "On-yasai", "New Sushi Center", "MARUTA", "Pontochō alley"]),
-           ("North of Nijo Castle", "2-2.5 km / 5 km", ["Kikyo Sushi", "Snn", "Komogomo Juraku"]),
-           ("Gion & Higashiyama", "2-3 km / 4-4.5 km", ["Itoh Kyuemon Sabo", "Ten no Meshi Gion", "Hikiniku to Come", "Yasaka Shrine", "Rokudō Chinnō-ji", "Kiyomizu-dera",
+           ("Kawaramachi & Kiyamachi", ["Suba", "Menya Yuko", "Mensho Ichiryu Manbai", "Haku", "Akagakiya", "Toriya Hitomi", "Tsumugi Yakitori", "On-yasai", "New Sushi Center", "MARUTA", "Pontochō alley"]),
+           ("North of Nijo Castle", ["Kikyo Sushi", "Snn", "Komogomo Juraku"]),
+           ("Gion & Higashiyama", ["Itoh Kyuemon Sabo", "Ten no Meshi Gion", "Hikiniku to Come", "Yasaka Shrine", "Rokudō Chinnō-ji", "Kiyomizu-dera",
                                                    "Izuju Sushi", "Sapporo Kaniya", "Gyoza Hohei", "Ramen Nishiki", "Hanamichi", "MIZUIRO-TEI", "Akoya-chaya", "Akebonotei", "Ninenzaka Kamanza"]),
-           ("Kyoto Station & south", "0.5-3 km / 1-3 km", ["Ginjo Ramen Kubota", "Kaidashi Menkitada", "Itoh Kyuemon Kyoto Station", "Kyoto Tower", "Warajiya", "Tōfuku-ji", "Dashichazuke En", "Manneken Kyoto Station", "Tō-ji"]),
-           ("East · Okazaki & Philosopher's Path", "3-5 km / 5-7 km", ["Kyo Unawa", "Yamamoto Menzou", "Nanzen-ji", "Anraku-ji", "Ginkaku-ji", "AMBER COFFEE", "Hōnen-in Bridge on the canal", "Eikandō"]),
-           ("Northwest", "5 km / 8 km", ["Kinkaku-ji"]),
-           ("North · Shimogamo", "4-5 km / 6.7-7 km", ["Saito", "Old Mitsui Family Villa", "Kawai Shrine", "Tadasu-no-Mori Forest", "Shimogamo Shrine", "Kamo Mitarashi Chaya", "Kamogawa Delta", "Ryugetsudo"]),
-           ("Northeast · Ichijōji", "6-7 km / 8-9 km", ["Keibunsha Ichijoji", "Pan nochi Hare", "Ichijoji Nakatani", "Enkōji", "Chūkasoba Takayasu"]),
-           ("West · Arashiyama & Matsuo", "6-8 km / 7-9 km", ["Saihō-ji (Kokedera)", "Tofu Matsugae", "Togetsukyō Bridge", "Arashiyama Park Nakanoshima", "Arashiyama Monkey Park",
+           ("Kyoto Station & south", ["Ginjo Ramen Kubota", "Kaidashi Menkitada", "Itoh Kyuemon Kyoto Station", "Kyoto Tower", "Warajiya", "Tōfuku-ji", "Dashichazuke En", "Manneken Kyoto Station", "Tō-ji"]),
+           ("East · Okazaki & Philosopher's Path", ["Kyo Unawa", "Yamamoto Menzou", "Nanzen-ji", "Anraku-ji", "Ginkaku-ji", "AMBER COFFEE", "Hōnen-in Bridge on the canal", "Eikandō"]),
+           ("Northwest", ["Kinkaku-ji"]),
+           ("North · Shimogamo", ["Saito", "Old Mitsui Family Villa", "Kawai Shrine", "Tadasu-no-Mori Forest", "Shimogamo Shrine", "Kamo Mitarashi Chaya", "Kamogawa Delta", "Ryugetsudo"]),
+           ("Northeast · Ichijōji", ["Keibunsha Ichijoji", "Pan nochi Hare", "Ichijoji Nakatani", "Enkōji", "Chūkasoba Takayasu"]),
+           ("West · Arashiyama & Matsuo", ["Saihō-ji (Kokedera)", "Tofu Matsugae", "Togetsukyō Bridge", "Arashiyama Park Nakanoshima", "Arashiyama Monkey Park",
                                                           "Arashiyama Yusai-Tei", "Jōjakkō-ji", "Daihikaku Senkō-ji"]),
-           ("West · Saga, north of Arashiyama", "7.8-9 km / 8.5-10 km", ["Azasino", "Enrian", "Seiryōji (Saga Shakadō)", "Saga Toriimoto Tea and Coffee Hijiri",
+           ("West · Saga, north of Arashiyama", ["Azasino", "Enrian", "Seiryōji (Saga Shakadō)", "Saga Toriimoto Tea and Coffee Hijiri",
                                                                     "Gohodo Benzaiten", "Ayuchaya Hiranoya", "Tamagoya"]),
-           ("Out of town · Hiei, Sakamoto, Kurama, Takao", "9-14 km / 11.5-16 km", ["Mount Hiei", "Former Chikurin-in", "Hiyoshi Soba", "Kurama Onsen", "√2 Riverside Takao", "Rurikō-in"]),
-           ("Uji · south, by train", "12.5-14 km / 10-12 km", ["Keihan Uji Station", "Uji Bridge", "Ramen Tanaka Kyu Shoten", "matcha roastery", "Uji Shrine",
+           ("Out of town · Hiei, Sakamoto, Kurama, Takao", ["Mount Hiei", "Former Chikurin-in", "Hiyoshi Soba", "Kurama Onsen", "√2 Riverside Takao", "Rurikō-in"]),
+           ("Uji · south, by train", ["Keihan Uji Station", "Uji Bridge", "Ramen Tanaka Kyu Shoten", "matcha roastery", "Uji Shrine",
                                                            "Ujikami Shrine", "Kōshō-ji", "Momiji-dani trail", "Hakusan Shrine", "Amagase Bridge"])],
-    leads={"must": "The places we're planning the days around, three of them booked.",
+    leads={"must": "The places not to miss.",
            "food": "Lots of ramen, BBQ and yakitori, sushi, soba and udon, eel, hotpots and porridge, breakfasts, bakeries and a food market.",
            "sweets": "Cake, desserts, matcha, dango, a book cafe and a must-go sweets restaurant in Ichijōji.",
            "coffee": "Matcha and coffee in Uji and Arashiyama, and a riverside cafe in Takao.",
@@ -988,23 +941,16 @@ KYOTO = dict(
                      ("KAMO RIVER", 34.9905, 135.7725, "start")],
              river=[(34.968, 135.7720), (34.9895, 135.7690), (34.9955, 135.7695), (35.004, 135.7716), (35.0090, 135.7720),
                     (35.0180, 135.7728), (35.0295, 135.7722)],
-             outliers=[("Kinkaku-ji", 8, "Kinkaku-ji ↖ 5 km", "left"),
+             outliers=[("Kinkaku-ji", 8, "Kinkaku-ji ↖", "left"),
                        (["Togetsukyō Bridge", "Arashiyama Park Nakanoshima", "Tofu Matsugae", "Jōjakkō-ji", "Arashiyama Yusai-Tei", "Daihikaku Senkō-ji", "Arashiyama Monkey Park"], 16, "← Arashiyama", "left"),
                        (["Azasino", "Enrian", "Seiryōji (Saga Shakadō)", "Saga Toriimoto Tea and Coffee Hijiri", "Gohodo Benzaiten", "Ayuchaya Hiranoya"], 24, "← Saga", "left"),
-                       ("Saihō-ji (Kokedera)", 32, "← Saihō-ji 6 km", "left"),
-                       ("√2 Riverside Takao", 40, "↖ Takao 10 km", "left"),
-                       ("Kurama Onsen", 8, "Kurama 14 km ↑", "right"),
+                       ("Saihō-ji (Kokedera)", 32, "← Saihō-ji", "left"),
+                       ("√2 Riverside Takao", 40, "↖ Takao", "left"),
+                       ("Kurama Onsen", 8, "Kurama ↑", "right"),
                        (["Rurikō-in", "Former Chikurin-in", "Hiyoshi Soba", "Mount Hiei"], 32, "Hiei, Yase ↗", "right"),
-                       (["Keihan Uji Station", "Uji Bridge", "Ramen Tanaka Kyu Shoten", "matcha roastery", "Uji Shrine"], 140, "Uji ↓ 13 km", "right"),
+                       (["Keihan Uji Station", "Uji Bridge", "Ramen Tanaka Kyu Shoten", "matcha roastery", "Uji Shrine"], 140, "Uji ↓", "right"),
                        (["Ujikami Shrine", "Kōshō-ji", "Momiji-dani trail", "Hakusan Shrine", "Amagase Bridge"], 148, "", "right")]),
 )
-
-WK_START = {"name": "JR Wakayama Station", "lat": 34.2321803, "lon": 135.1917916,
-            "maps": "https://www.google.com/maps/search/?api=1&query=JR+Wakayama+Station"}
-
-def wdist(lat, lon):
-    d = km((WK_START["lat"], WK_START["lon"]), (lat, lon))
-    return f"{d:.1f} km" + (" · walk" if d < 1.2 else "")
 
 WK_RAW = [
  ('food', 'Katto', 'By Wakayama Station', [],
@@ -1050,20 +996,17 @@ WK_RAW = [
   "A mountain-top temple town and a centre of Shingon Buddhism, with the huge Okunoin cemetery and temple stays. A full day on its own.",
   "https://maps.google.com/?cid=11714349864090713783", "Koyasan Okunoin", 34.2132, 135.5863),
 ]
-WK_P = [(c, n, a, wdist(la, lo), t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in WK_RAW]
+WK_P = [(c, n, a, "", t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in WK_RAW]
 
 WAKAYAMA = dict(
-    key="wakayama", name="Wakayama", jp="和歌山", stop=0, optional=True, dates="Nov 20", tabdates="Optional stop", nights="optional",
+    key="wakayama", name="Wakayama", jp="和歌山",
     sub="yakitori, ramen &amp;<br>a castle on the way south", art="wakayama",
-    hotel=WK_START, hotel_name="JR Wakayama Station", hotel_note="where limited express trains between Osaka and Shirahama stop",
-    hotel_box_title="Starting point", hotel_label="station", pill="Maybe · on the way, Nov 20",
-    kicker="Optional stop · between Osaka and Shirahama",
-    day1=("How to fit it in", "Not decided yet. Wakayama is on the train line from Osaka to Shirahama, so we could break the journey here on Nov 20, or come back for a day trip. Distances are from JR Wakayama Station."),
-    planner="Options", places=WK_P,
-    areas=[("By Wakayama Station", "under 0.5 km", ["Katto", "Goen", "Niyoro", "Kalbi 1cho"]),
-           ("Castle & city centre", "1.4-2.2 km", ["Wakayama Castle", "Maruman Ramen", "BRIDGE", "Ichidai", "Yakitori Kairo"]),
-           ("Saikazaki, by the sea", "6.5 km", ["Umimachi Shokudo Urara", "Bandoko Garden"]),
-           ("Further out", "11-36 km", ["Kishi Station", "Awashima Shrine", "Koyasan"])],
+    info=("Getting there", "Wakayama is on the train line from Osaka to Shirahama, so it's easy to break the journey here, or to come for a day trip."),
+    planner="Places", places=WK_P,
+    areas=[("By Wakayama Station", ["Katto", "Goen", "Niyoro", "Kalbi 1cho"]),
+           ("Castle & city centre", ["Wakayama Castle", "Maruman Ramen", "BRIDGE", "Ichidai", "Yakitori Kairo"]),
+           ("Saikazaki, by the sea", ["Umimachi Shokudo Urara", "Bandoko Garden"]),
+           ("Further out", ["Kishi Station", "Awashima Shrine", "Koyasan"])],
     leads={"food": "Yakitori, ramen, eel, wagyu BBQ and a seafood omakase.",
            "drinks": "Night food and drinks by the station.",
            "sights": "The castle and a seaside garden.",
@@ -1071,21 +1014,15 @@ WAKAYAMA = dict(
     icons={}, titles={"trips": "Further out"},
     map=dict(k=13.0, W=100.0, H=112.0, scale_km=1.0, scale_lbl="1 km", ycenter_shift=12,
              labels=[("SAIKAZAKI", 34.1912, 135.1490, "start"), ("CASTLE", 34.2250, 135.1740, "start")],
-             outliers=[("Awashima Shrine", 8, "↖ Awashima 12 km", "left"),
-                       ("Kishi Station", 8, "Kishi 11 km →", "right"),
-                       ("Koyasan", 16, "Koyasan 36 km →", "right")]),
+             outliers=[("Awashima Shrine", 8, "↖ Awashima", "left"),
+                       ("Kishi Station", 8, "Kishi →", "right"),
+                       ("Koyasan", 16, "Koyasan →", "right")]),
 )
-
-HK_HOTEL = {"name": "Hotel Sunroute Hikone", "lat": 35.2730945, "lon": 136.262185,
-            "maps": "https://maps.app.goo.gl/9NpEg9hq8h4yYqeu7"}
-
-def hdist(lat, lon):
-    return f"{km((HK_HOTEL['lat'], HK_HOTEL['lon']), (lat, lon)):.0f} km"
 
 HK_RAW = [
  # cards from the shared "Shiga" Google Maps list (v1.6); descriptions from its notes
  ("sights", "Hikone Castle", "Hikone, walkable", ["Outdoors", "Photo spot"],
-  "A very historic castle. One of the few in Japan with its original keep still standing, and a National Treasure. Genkyu-en garden sits right below it. Walkable from the hotel. Open 8:30-17:00.",
+  'A very historic castle. One of the few in Japan with its original keep still standing, and a National Treasure. Genkyu-en garden sits right below it. A short walk from Hikone Station. Open 8:30-17:00.',
   "https://maps.google.com/?cid=17161565663193041968", "Hikone Castle autumn", 35.27645, 136.25185),
  ("sights", "Seiganji", "Maibara, next to Hikone", ["Must-go", "Photo spot"],
   "Must visit. A temple with an amazing garden. Open 9:00-17:00. Yutani Shrine is next door.",
@@ -1094,7 +1031,7 @@ HK_RAW = [
   "A small shrine in Maibara, next to Seiganji. An easy short outing.",
   "https://maps.google.com/?cid=2770015437704597159", "Yutani Shrine Maibara", 35.31283, 136.29544),
  ("sights", "Chikubu Island", "Lake Biwa", ["Must-go", "Outdoors", "Photo spot"],
-  "An island with a famous white torii gate. A must visit if we can make the timing work, since it needs a ferry. Boats leave from Hikone Port in season, which runs to early December. The trip takes about 2.5 hours in total, with around 75 minutes on the island. Check the day's sailings before going.",
+  "An island with a famous white torii gate. A must visit, but it needs a ferry, so plan the day around the sailings. Boats leave from Hikone Port in season, which runs to early December. The trip takes about 2.5 hours in total, with around 75 minutes on the island. Check the day's sailings before going.",
   "https://maps.google.com/?cid=2901414486857167280", "Chikubushima Lake Biwa", 35.42324, 136.14370),
  ("sweets", "Imohei Nagahama", "Nagahama", ["Quick bite"],
   "Very tasty sweet potato sweets. Cool to visit if we're in the area. Called 芋平 on the map.",
@@ -1138,10 +1075,10 @@ HK_RAW = [
   "Somewhere around here there's an amazing lake view. We're not sure it's exactly this spot. Called 広屋の大石 on the map.",
   "https://maps.google.com/?cid=15189521356010360211", "広屋の大石 余呉", 35.49646, 136.19147),
  ("sights", "Kamisaki Shrine", "Kinomoto area", ["Outdoors", "Low energy"],
-  "Not crowded, close to the other places we want to see, and has nice big steps.",
+  'Not crowded, close to the other places up north, and has nice big steps.',
   "https://maps.google.com/?cid=61851636970824422", "Kamisaki Shrine Nagahama", 35.50181, 136.25759),
  ("sights", "Shakudoji", "Kinomoto area", ["Outdoors", "Photo spot"],
-  "A temple with a nice pond and red leaves. Google Maps shows it open on weekends only, which works for Sat Nov 28 or Sun Nov 29.",
+  'A temple with a nice pond and red leaves. Google Maps shows it open on weekends only.',
   "https://maps.google.com/?cid=11288930212506388755", "Shakudoji Nagahama autumn", 35.50361, 136.25794),
  ("sights", "Keisokuji", "Kinomoto area", ["Must-go", "Outdoors", "Photo spot"],
   "Must go. A temple with really famous stone steps covered in red leaves. Open 8:30-16:00.",
@@ -1153,13 +1090,13 @@ HK_RAW = [
   "A temple with a big, six-meter Buddha statue. Open 8:00-17:00.",
   "https://maps.google.com/?cid=10817438118170449863", "Kinomoto Jizoin", 35.50597, 136.22557),
  ("sights", "Kohoku Library", "Kinomoto", ["Low energy", "Photo spot"],
-  "A very old-school library and a place for photos. Really want to go, but only if we have time. Open 10:00-16:00 on Sundays.",
+  'A very old-school library and a place for photos. Open 10:00-16:00 on Sundays.',
   "https://maps.google.com/?cid=16188352367036381847", "江北図書館 木之本", 35.50646, 136.22254),
  ("food", "Fukudaya", "Kinomoto", [],
   "An oden and udon place. On Sundays it's open for lunch only, 11:00-13:30.",
   "https://maps.google.com/?cid=7757731084813720886", "Fukudaya Kinomoto", 35.50537, 136.22250),
  ("food", "Michikusa", "Kinomoto", [],
-  "Seems closed: Google Maps shows it as temporarily closed. Check again when we travel.",
+  'Seems closed: Google Maps shows it as temporarily closed. Check before going.',
   "https://maps.google.com/?cid=1193103339658726531", "Michikusa Kinomoto", 35.50442, 136.22606),
  # kept from the earlier version
  ("sights", "Kyorinbo", "Azuchi, south of Hikone", ["Outdoors", "Photo spot"],
@@ -1175,21 +1112,20 @@ HK_RAW = [
   "A quiet country station by Lake Yogo, a small lake north of Lake Biwa.",
   "https://maps.google.com/?cid=1657791961354483095", "Lake Yogo", 35.5339, 136.1997),
 ]
-HK_P = [(c, n, a, hdist(la, lo), t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in HK_RAW]
+HK_P = [(c, n, a, "", t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in HK_RAW]
 
 SHIGA = dict(
-    key="shiga", name="Shiga", jp="滋賀", stop=4, dates="Nov 27-29", nights="2 nights",
+    key="shiga", name="Shiga", jp="滋賀",
     sub="Hikone, Lake Biwa &amp;<br>autumn temples up north", art="hikone",
-    hotel=HK_HOTEL, hotel_name="Hotel Sunroute Hikone", hotel_note="next to Hikone Station",
-    day1=("Getting around", "We stay in Hikone. Everything else is a train, boat or car ride away, so one or two outings a day is plenty. The temples up north around Kinomoto are close together, so they make one good day."),
-    planner="Options", places=HK_P, next_back=("kyoto", "Kyoto, again", "Nov 29-Dec 2"),
-    areas=[("Hikone & Maibara", "1-5 km", ["Hikone Castle", "Seiganji", "Yutani Shrine"]),
-           ("Nagahama", "12 km", ["Imohei Nagahama"]),
-           ("South · Omihachiman, Azuchi, Higashiōmi", "17-22 km", ["Omihachiman", "Hachiman-bori Moat", "Himure Hachimangu", "Taneya Himure-no-ya",
+    info=("Getting around", "We stayed in Hikone, by the station. Everything else is a train, boat or car ride away, so one or two outings a day is plenty. The temples up north around Kinomoto are close together, so they make one good day."),
+    planner="Places", places=HK_P,
+    areas=[("Hikone & Maibara", ["Hikone Castle", "Seiganji", "Yutani Shrine"]),
+           ("Nagahama", ["Imohei Nagahama"]),
+           ("South · Omihachiman, Azuchi, Higashiōmi", ["Omihachiman", "Hachiman-bori Moat", "Himure Hachimangu", "Taneya Himure-no-ya",
                                                                    "Hachimanyama Ropeway", "Jinnosuke Coffee", "La Collina Ōmi-Hachiman", "Kyorinbo", "Nishimura"]),
-           ("On & across the lake", "20-23 km", ["Chikubu Island", "Shirahige Shrine"]),
-           ("North · Takatsuki", "22-24 km", ["Ikkyu soba", "Dougan-ji Kannon-dō", "Nogami Keyaki tree", "Amagawa-no-mikoto Shrine"]),
-           ("North · Kinomoto & Keisokuji", "25-30 km", ["Kamisaki Shrine", "Shakudoji", "Keisokuji", "Yoshirou Shrine", "Kinomoto Jizo-in",
+           ("On & across the lake", ["Chikubu Island", "Shirahige Shrine"]),
+           ("North · Takatsuki", ["Ikkyu soba", "Dougan-ji Kannon-dō", "Nogami Keyaki tree", "Amagawa-no-mikoto Shrine"]),
+           ("North · Kinomoto & Keisokuji", ["Kamisaki Shrine", "Shakudoji", "Keisokuji", "Yoshirou Shrine", "Kinomoto Jizo-in",
                                                          "Kohoku Library", "Fukudaya", "Michikusa", "Lake view near Hiroya no Oishi", "Yogo Station"])],
     leads={"food": "Sukiyaki, soba, and oden and udon up north.",
            "sweets": "A bakery with a huge garden, sweet potato sweets and a shop by the shrine.",
@@ -1204,13 +1140,6 @@ SHIGA = dict(
              outliers=[]),
 )
 
-NR_START = {"name": "Kintetsu Nara Station", "lat": 34.6842485, "lon": 135.8275275,
-            "maps": "https://www.google.com/maps/search/?api=1&query=Kintetsu+Nara+Station"}
-
-def ndist(lat, lon):
-    d = km((NR_START["lat"], NR_START["lon"]), (lat, lon))
-    return f"{d:.1f} km" + (" · walk" if d < 1.2 else "")
-
 # ---- Nara, from the shared "Nara" Google Maps list (v1.24); hours checked on Tabelog, Google Maps and official pages, Nov 7 ----
 NR_RAW = [
  ("coffee", "Cafe Zuccu", "Takabatake", ["Low energy"],
@@ -1218,7 +1147,7 @@ NR_RAW = [
   "Breakfast is 8:00-10:00. Closed on Thursdays, and closes at 17:00 on Wednesdays.",
   "https://maps.google.com/?cid=8193504433603555405", "cafe zuccu 奈良 高畑", 34.6769211, 135.8400808),
  ("coffee", "MIA'S BREAD", "Takabatake", ["Quick bite"],
-  "A small cafe with a tasty bagel. Open Thursday to Sunday only (8:00-16:30), so of the days we could go, only Nov 19 or Nov 26 work.",
+  'A small cafe with a tasty bagel. Open Thursday to Sunday only, 8:00-16:30.',
   "https://maps.google.com/?cid=6844849676414528133", "MIA'S BREAD 奈良", 34.677824, 135.8407663),
  ("food", "Garagaradon", "Near Nara Park", ["Low energy"],
   "A nice small cozy restaurant (Cafeと食事 ガラガラドン). Morning set 9:30-11:30, open until about 20:00. It closes on some days without a fixed pattern, posted on its Facebook.",
@@ -1230,10 +1159,10 @@ NR_RAW = [
   "The former house of a famous novelist, with a nice traditional interior and garden views. 9:30-17:30 (to 16:30 from December), 350 yen. Closed on Mondays.",
   "https://maps.google.com/?cid=7986683260588920552", "志賀直哉旧居 奈良", 34.6780292, 135.8436097),
  ("sights", "Kaminonegi-michi Trail", "Kasugayama hike", ["Outdoors", "Autumn leaves"],
-  "A nice hiking trail with a lot of maple trees. It's a real hiking place, so only if we have the time.",
+  "A nice hiking trail with a lot of maple trees. It's a real hike, so leave enough time.",
   "https://maps.google.com/?cid=13153735707005340411", "Kasugayama primeval forest trail Nara", 34.6781023, 135.8487109),
  ("sights", "Myokengu", "Kasugayama hike", ["Outdoors", "Photo spot"],
-  "A really nice forest shrine. If we do the hike, we have to go here.",
+  "A really nice forest shrine. Don't miss it on the hike.",
   "https://maps.google.com/?cid=15896621828083928824", "妙見宮 春日山 奈良", 34.679994, 135.85958),
  ("sights", "Asahi Kannon", "Kasugayama hike", ["Outdoors"],
   "Stone carvings on the hiking path.",
@@ -1254,30 +1183,25 @@ NR_RAW = [
   "A cute small temple in a merchant street.",
   "https://maps.google.com/?cid=6735723849680076634", "順明寺 今井町", 34.5081247, 135.7856123),
  ("sights", "Ofusa Kannon", "Kashihara", ["Photo spot"],
-  "A nice temple with a lantern festival in autumn. The lanterns are up from Oct 7 until next June, so they're there in the daytime. "
-  "The evening light-ups this November are on Nov 7, 14 and 22, none of the days we could go.",
+  "A nice temple with a lantern festival in autumn. The lanterns stay up from autumn until the following June, so they're there in the daytime too (2026: from Oct 7). There are a few evening light-ups in November.",
   "https://maps.google.com/?cid=10682106370900499442", "おふさ観音 橿原", 34.5032458, 135.7971197),
  ("sights", "Fujiwara Palace Site", "Kashihara", ["Outdoors", "Photo spot"],
   "A beautiful flower field. The autumn flowers here are cosmos, which peak in October, so by late November there may be little in bloom.",
   "https://maps.google.com/?cid=2260617405362744586", "藤原宮跡 橿原", 34.5009525, 135.8074096),
 ]
-NR_P = [(c, n, a, ndist(la, lo), t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in NR_RAW]
+NR_P = [(c, n, a, "", t, d, m, q, la, lo) for c, n, a, t, d, m, q, la, lo in NR_RAW]
 
 NARA = dict(
-    key="nara", name="Nara", jp="奈良", stop=0, optional=True, dates="Day trip", tabdates="Optional day trip", nights="optional",
+    key="nara", name="Nara", jp="奈良",
     sub="old-house cafés, a forest hike &amp;<br>a merchant town", art="nara",
-    hotel=NR_START, hotel_name="Kintetsu Nara Station", hotel_note="the closest station to Nara Park and Takabatake",
-    hotel_box_title="Starting point", hotel_label="station", pill="Maybe · a day trip", maybe_label="Maybe a day trip",
-    kicker="Optional day trip · from Osaka or Kyoto",
-    day1=("How to fit it in", "Not decided yet. Nara is about 40 minutes from Osaka-Namba, or 35-45 minutes from Kyoto Station, on the Kintetsu line. "
+    info=("Getting there", "Nara is about 40 minutes from Osaka-Namba, or 35-45 minutes from Kyoto Station, on the Kintetsu line. "
           "The list has three parts: cafés, a garden and a forest hike behind Nara Park, Yamato-Koriyama to the southwest, and the old merchant town of Imai-cho "
-          "in Kashihara, about 20 km south. Yamato-Koriyama and Kashihara are on the Kintetsu Kashihara Line, so they can go on the way in or out. "
-          "Distances are from Kintetsu Nara Station."),
-    planner="Options", places=NR_P,
-    areas=[("Near Nara Park & Takabatake", "0.9-1.6 km", ["Garagaradon", "Yugayama Enchi", "Cafe Zuccu", "MIA'S BREAD", "Shiga Naoya's Old Residence"]),
-           ("Kasugayama hike", "2-4 km", ["Kaminonegi-michi Trail", "Myokengu", "Asahi Kannon"]),
-           ("Yamato-Koriyama", "6 km", ["Koriyama Castle Park", "Honke Kikuya", "Hash Croquette"]),
-           ("Kashihara · Imai-cho", "20-21 km", ["Unomachi Coffee", "Junmyo-ji", "Ofusa Kannon", "Fujiwara Palace Site"])],
+          "in Kashihara, about 20 km south. Yamato-Koriyama and Kashihara are on the Kintetsu Kashihara Line, so they can go on the way in or out."),
+    planner="Places", places=NR_P,
+    areas=[("Near Nara Park & Takabatake", ["Garagaradon", "Yugayama Enchi", "Cafe Zuccu", "MIA'S BREAD", "Shiga Naoya's Old Residence"]),
+           ("Kasugayama hike", ["Kaminonegi-michi Trail", "Myokengu", "Asahi Kannon"]),
+           ("Yamato-Koriyama", ["Koriyama Castle Park", "Honke Kikuya", "Hash Croquette"]),
+           ("Kashihara · Imai-cho", ["Unomachi Coffee", "Junmyo-ji", "Ofusa Kannon", "Fujiwara Palace Site"])],
     leads={"food": "A cozy restaurant near Nara Park and a croquette shop in Yamato-Koriyama.",
            "sweets": "The oldest sweets shop in Nara.",
            "coffee": "Cafés in old houses, a bagel spot and curry rice in Imai-cho.",
@@ -1287,11 +1211,11 @@ NARA = dict(
             ("Spring in Rural Nara", "Spring: Yamato-Koriyama, the merchant streets of Imai-cho, Ofusa Kannon and the Fujiwara Palace site.", "-BqjW45mKKo")],
     map=dict(k=20.0, W=100.0, H=74.0, scale_km=1.0, scale_lbl="1 km", ycenter_shift=-6,
              labels=[("NARA PARK", 34.6855, 135.8420, "middle"), ("TAKABATAKE", 34.6722, 135.8420, "middle"), ("KASUGAYAMA", 34.6830, 135.8620, "middle")],
-             outliers=[(["Koriyama Castle Park", "Honke Kikuya", "Hash Croquette"], 52, "↙ Yamato-Koriyama · 6 km", "left"),
-                       (["Unomachi Coffee", "Junmyo-ji", "Ofusa Kannon", "Fujiwara Palace Site"], 62, "↓ Kashihara · 20 km", "left")]),
+             outliers=[(["Koriyama Castle Park", "Honke Kikuya", "Hash Croquette"], 52, "↙ Yamato-Koriyama", "left"),
+                       (["Unomachi Coffee", "Junmyo-ji", "Ofusa Kannon", "Fujiwara Palace Site"], 62, "↓ Kashihara", "left")]),
 )
 
-CITIES = [OSAKA, WAKAYAMA, SHIRAHAMA, KYOTO, NARA, SHIGA]
+CITIES = [OSAKA, KYOTO, NARA, SHIGA, WAKAYAMA, SHIRAHAMA]   # the big cities first, then down the Wakayama coast
 CATS = {k: CATS[k] for k in ["must", "food", "sweets", "coffee", "drinks", "onsen", "sights", "shop", "trips"]}
 for _c in CITIES:   # number places in the order their sections appear
     _c["places"] = sorted(_c["places"], key=lambda p: list(CATS).index(p[0]))
@@ -1617,11 +1541,6 @@ PHOTOS["kyoto"].update({
     'New Sushi Center': ('new-sushi-center', 'Photo: Google Maps (the Kyoto Porta branch)', 'https://maps.google.com/?cid=3134131015794399752'),
     'Ninenzaka Kamanza': ('ninenzaka-kamanza', 'Photo: Kamanza', 'https://www.kamanza.co.jp/tw/'),
 })
-# Reservations we've made: {stop: {card name: "when, details"}}. The card gets a green "Reserved" line,
-# and the tab lists them at the top.
-BOOKED = {
-    "kyoto": {"Rokkaku Ace": "Tue Nov 24, dinner at 21:00", "Arashiyama Yusai-Tei": "Wed Nov 25, entry 12:00-12:30", "Kaneko": "Wed Nov 25, dinner at 20:30", "To.": "Fri Nov 27, breakfast at 8:00"},
-}
 LATER = []
 
 # Kyoto (v1.36): photos for the places added on Dec 1.

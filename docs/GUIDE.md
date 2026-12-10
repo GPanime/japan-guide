@@ -1,6 +1,8 @@
-# How the Japan trip guide is built
+# How the Japan guide is built
 
 This is the full write-up of how the guide at **https://japan.zhunior.com** works: where the content lives, how a new version is made and published, and how to grow it into other trips and countries later.
+
+It started as the guide for our Nov 16 - Dec 2, 2026 trip. Since v2.0 it's a **general guide to the areas** (Osaka, Kyoto, Nara, Shiga, Wakayama, Shirahama): no hotels, distances, dates, reservations or forecast. The trip version (v1.36) is kept on the `archive/trip-2026` branch, and section 12 explains how the conversion was done.
 
 - **Live site:** https://japan.zhunior.com (GitHub Pages, from this repo's `main` branch)
 - **Current version:** shown in the page footer and at the top of `index.html`
@@ -10,17 +12,17 @@ This is the full write-up of how the guide at **https://japan.zhunior.com** work
 
 ## 1. What the guide is
 
-It's a single web page, made for phones and for the two people travelling, of *options* rather than a schedule. Each stop on the trip has a tab with:
+It's a single web page, made for phones, of the places we saved in each area with our notes. Each area has a tab with:
 
-- a header (illustration, local name, dates)
-- the hotel (or starting point) with an "Open in Maps" button, plus a short practical note
+- a header (illustration, local name, number of places)
+- a short practical note where it helps (getting there, getting around)
 - **filters**: "Show" by category and "Feeling" by mood tag, with a live count and "Clear filters"
-- **cards**: one per place, with a number, area, distance from the hotel, tags, a short description, and buttons for "Open in Maps", "Photos" (a Google image search) and "Show on map"
+- **cards**: one per place, with a number, neighbourhood, tags, a short description, and buttons for "Open in Maps", "Photos" (a Google image search) and "Show on map"
 - **Pick by area**: a fold-out panel grouping places that are close together
-- **a drawn map**: our own SVG map with numbered pins in category colours. Places far away are pinned at the edge with their distance.
+- **a drawn map**: our own SVG map with numbered pins in category colours. Places far away are pinned at the edge with an arrow and their area name.
 - **an embedded Google map**: it follows the pin or card you tap
-- an **autumn leaves forecast** in every tab: a timeline of forecast spots with our days shaded, and a leaves line on matching cards
-- a "Next stop" link at the bottom
+- an "Autumn leaves" filter for places known for their leaves
+- a "Next" link to the next tab at the bottom
 
 It also has dark mode (it follows the phone, with an Auto / Dark / Light switch), and it's hidden from search engines.
 
@@ -37,9 +39,9 @@ README.md               short overview
 CLAUDE.md               working rules for Claude when this repo is attached to a chat
 docs/GUIDE.md           this document
 source/
-  data.py               ALL the content: categories, stops, hotels, places, areas, map settings
+  data.py               ALL the content: categories, areas (tabs), places, map settings
   add_photo.py          prepares a card photo (resize to WebP, strip metadata)
-  leaves.py             the autumn leaves forecast: spots, dates, our stay days, verdicts, sources
+  leaves.py             which cards get the "Autumn leaves" filter (the 2026 forecast is on the archive branch)
   common.py             icons, header illustrations, the map drawing (build_map), small helpers
   styles.py             the base stylesheet (design tokens, layout, components), scoped under #jp26
   build_icons.py        draws the site icon (a red torii) and writes the favicon files
@@ -57,6 +59,8 @@ source/
     page_images.py        large images on any web page (a shop's site, a blog, a guide)
     leaves_weathernews.py Weathernews leaves forecast for every spot in leaves.WN_IDS
     leaves_tenki.py       tenki.jp leaves forecast for each spot
+    replace_text.py       change texts in data.py and zh.py together, from a list of [old, new, Chinese]
+    zh_unused.py          list or remove zh.py entries no longer on the page
   out/                  build outputs that aren't published (git-ignored)
 ```
 
@@ -100,36 +104,35 @@ Each place is a tuple:
 (category, name, area, distance_text, tags, description, maps_url, photo_search_query, lat, lon)
 ```
 
-- **distance_text** is calculated, not typed. Each stop has a helper (`dist`, `kdist`, `wdist`, `hdist`) that measures the straight-line distance from the hotel and adds "· walk" under about 1.2 km. Kyoto shows two distances ("from hotel 1 / from hotel 2").
+- **distance_text** is empty (`""`) since v2.0. It used to be the distance from our hotel; the general guide shows no distances. The field is kept so the tuple shape stays the same, and the card shows it only if it's filled in. (Kyoto's raw list still has an unused 10th field, a note that used to go after the distance.)
 - **tags** are free text, but seven of them act as mood filters: `Must-go`, `Quick bite`, `Late night`, `Low energy`, `Outdoors`, `Photo spot`, `Autumn leaves`. Don't type `Autumn leaves` by hand: it is added automatically to every card listed in `leaves.CARDS`, and it shows as a filter chip but not as a tag on the card. The others just display: `Book ahead`, `Queue`, `Pricier`.
 - **maps_url** can be a short link the user sent, a `maps.google.com/?cid=...` link from a Google list, or a search link.
 - **photo_search_query** becomes a Google Images search link.
-- **Card photos** are added only when the user sends one (see "Card photos" below).
+- **Card photos**: see "Card photos" below.
 - Each stop's raw list (`P`, `SH_RAW`, `KY_RAW`, `WK_RAW`, `HK_RAW`) is turned into finished places, and at the end every stop's places are sorted into category order.
 
-### A stop (an entry in `CITIES`)
-Required fields:
+### An area tab (an entry in `CITIES`)
+Fields:
 
 | field | meaning |
 |---|---|
 | `key` | short id, used in links (`#jp-city-kyoto`) |
-| `name`, `jp` | display name and local-script name |
-| `stop` | the stop number shown in the header kicker |
-| `dates`, `nights` | e.g. "Nov 23-27", "4 nights" |
+| `name`, `jp` | display name and local-script name (also shown under the tab name) |
 | `sub` | header tagline (HTML allowed, e.g. `&amp;<br>`) |
 | `art` | key into `ART` in `common.py` (the header illustration) |
-| `hotel`, `hotel_name`, `hotel_note` | dict with name/lat/lon/maps, plus display text |
-| `day1` | (title, text) for the dark info box, or `None` |
-| `planner` | heading above the cards, usually "Options" |
-| `places`, `areas` | the places, and the "Pick by area" groups: (name, distance text, [place names]) |
+| `info` | optional (title, text) for the dark note box, e.g. ("Getting around", "...") |
+| `planner` | heading above the cards ("Places") |
+| `places`, `areas` | the places, and the "Pick by area" groups: (group name, [place names]) |
 | `leads`, `icons`, `titles` | per-category lead sentence, icon override, title override |
 | `map` | drawn-map settings (below) |
+| `videos` | optional list of (title, one-line note, YouTube video id) shown as a "Videos that inspired this list" box |
+| `soon` | optional note shown when a tab has fewer than 8 places (no filters then) |
 
-Optional fields: `tabdates` (text under the tab name), `hotel2` with `hotel2_name`, `hotel2_note`, `hotel2_dates` and `hotel2_nights` (a second hotel, as in Kyoto), `optional=True` (dashed "maybe" styling, as in Wakayama and Nara), `maybe_label` (the wording of the dashed link from the stop before, default "Maybe on the way"), `soon` (the note shown when a stop has few or no places), `kicker`, `pill`, `hotel_box_title`, `hotel_label` (the map's ★ label), `next_back` (where the "Next stop" link points, e.g. Shiga back to Kyoto), and `videos`: a list of (title, one-line note, YouTube video id) shown as a "Videos that inspired this list" box with YouTube thumbnails (Shiga has two).
+The header kicker ("Japan guide · Kansai"), the place count pill, the "How this works" box (first tab only) and the "Next" link are generated. Filters switch on automatically once a tab has 8 or more places (`FILTER_MIN` in `build_site.py`). The order of `CITIES` is the tab order: the big cities first, then down the Wakayama coast.
 
-Filters switch on automatically once a stop has 8 or more places (`FILTER_MIN` in `build_site.py`).
+The Google map's starting view is the middle of the tab's places (not counting the edge pins), worked out in `build_site.py`.
 
-**A placeholder stop** (like Nara) can have `places=[]` and `areas=[]`. The tab, header, starting point, leaves forecast, drawn map (just the ★) and Google map all still work, and the planner shows the `soon` note. Don't put an empty stop last in `CITIES`: the phone test opens place 1 of the last tab.
+Removed in v2.0 (still on the archive branch if a future trip needs them): `stop`, `dates`, `nights`, `tabdates`, `hotel`/`hotel2` and their names and notes, `day1`, `todo`, `optional`, `maybe_label`, `kicker`, `pill`, `hotel_box_title`, `hotel_label`, `next_back`.
 
 ### Password lock (`source/lock.py`)
 The published `index.html` is a small password screen holding the real page encrypted (AES-GCM; key from the password with PBKDF2-SHA256, 250,000 rounds; the page is gzip-compressed first). The browser decrypts it when the right password is typed, then shows the page as normal, including the tab named in the link. "Remember this device for 30 days" keeps the derived key in localStorage, so that device opens straight away until then. The salt is fixed, so remembered devices stay unlocked across updates; changing the password (or the salt) logs everyone out.
@@ -141,58 +144,50 @@ The published `index.html` is a small password screen holding the real page encr
 ### Chinese version (`source/i18n.py`, `source/zh.py`)
 The build makes the page twice: English (`index.html`) and Simplified Chinese (`zh.html`), with the same layout and the same password. An **EN / 中文** button in the top bar links between them (a plain link, so it works without JavaScript; with JavaScript it keeps the open tab). Both pages use the same remembered-device key, so unlocking one also unlocks the other on that device.
 - Content stays written in English in data.py. `zh.py` holds `ZH`, a table from the exact English text to its Chinese. After the Chinese page is built, every text node and alt/aria-label/title attribute found in the table is swapped. Dates such as "Nov 23" become "11月23日" by themselves, and `RULES` covers repeating patterns (distances, "4 nights", photo credits).
-- Words the code puts together (counts, "Hotel 1 · dates", the leaves timeline) are written in both languages in `build_site.py` with `L(english, chinese)`.
+- Words the code puts together (counts, the kicker, the "Next" link) are written in both languages in `build_site.py` with `L(english, chinese)`.
 - When English text changes or a place is added, its Chinese is needed too: the build refuses to finish until every new English sentence has a line in `zh.py`. Restaurant and shop names stay as they are; temples, shrines and sights have Chinese names in `zh.py`.
 - No long dashes in Chinese either (no ——). The build checks both pages.
 - The unlocked Chinese page is written to `zh-plain.html` (git-ignored) for the tests.
+- Entries for text that's no longer on the page can be removed: any `ZH` key that doesn't appear in the built `index-plain.html` is unused (v2.0 removed 84 that way).
 
-### Reservations (`BOOKED` in data.py)
-`BOOKED = {stop: {card name: "Tue Nov 24, dinner at 21:00"}}`. A booked card gets a green outline and a "Reserved · <when>" line under its name (its "Book ahead" tag is hidden), and the tab shows an "Our reservations" box at the top listing them, each linking to its card. Add a line when the user says they've booked somewhere; remove it if they cancel.
+### Reservations
+Removed in v2.0. During the trip, `BOOKED` in data.py marked booked cards with a green "Reserved" line and listed them at the top of the tab (see the archive branch).
 
 ### Card photos (`PHOTOS` in data.py, `photos/`)
-Only photos the user sends. Never pick or copy photos from elsewhere yourself.
+The user's own photos, or ones found on the web when the user asks (see step 2).
 1. `python3 source/add_photo.py <image file> <stop key> <slug>` writes `photos/<stop>/<slug>-800.webp` (card) and `-1600.webp` (enlarged), and removes all metadata, including the GPS location that phone photos carry.
 2. Add the card to `PHOTOS`: `"Card name": "slug"` for the user's own photo, or `"Card name": ("slug", "Photo: YouTube video", "<link>")` for anything else. A photo that isn't theirs always shows its source as a link, on the card and in the enlarged view. The link can also point inside the page, like `"#jp-shiga-videos"`: all Shiga photos are frames from the two videos in that tab's videos box, so they share one credit, "Photo: from the videos", which jumps to that box. When the user asks for a photo they don't have, find one of the actual place on the web, the way Google Images would (the shop's own page, a food blog, a travel guide; for food places a dish or the inside, for shops the storefront or the inside), and credit it `"Photo: <site name>"` linking that page; a freely licensed Wikimedia Commons photo is the alternative, credited `"Photo: <author>, <licence>"` linking its file page. Google's own image search is often blocked for the workspace ("unusual traffic"): when the chat is linked to the user's computer, run Google Images in the desktop app's browser pane (click a result, read the full image URL and its source link with JavaScript, then download the image in the workspace); otherwise use WebSearch to find the pages, then read their images in Playwright. Tabelog and Retty block scripts; Gurunavi shop pages (gorp.jp) and blogs load. Commons' API often answers 429; its normal pages load in Playwright, and `Special:FilePath/<file>?width=1600` gives a resized copy. For several photos of one place, give a list of slugs: the card shows the first with a "1 / 2" badge, and the enlarged view shows them side by side (swipe on a phone).
 3. Build and test. The build stops if a listed photo file is missing, and the test opens and closes the enlarged view.
 
 The photo sits at the top of the card. Tapping it opens a full-screen view (`.phbox`, shown with `:target`, so no JavaScript), and tapping anywhere closes it. Each photo is about 20-50 KB per size; the GitHub Pages limit is 1 GB for the whole site.
 
-### Autumn leaves forecast (`source/leaves.py`)
-- `SPOTS[stop]`: forecast spots in display order, as (name, Weathernews peak "M/D", Weathernews falling "M/D", tenki.jp period). The tenki.jp period is copied as written on its spot page ("11月下旬～12月上旬", "12月上旬", or a start date like "11/13～") and turned into dates by `tenki_range()`. Either source can be missing (None / ""). `WN_IDS` keeps the Weathernews spot ids for the next refresh.
-- `CARDS[stop]`: links a card (by its name in data.py) to a spot: (spot name, `False`) when the forecast is for that exact place, or (spot name, "Eikandō, on the same hillside") for an estimate from a nearby spot. The build stops if a name doesn't match a card.
-- `STAYS[stop]`: our days there, as (label, first day, last day). They are shaded on the timeline, and the tooltip on each row says how it looks per stay ("at peak", "peak from Nov 20", "still colouring"...), worked out by `status()`.
-- `VERDICT[stop]`: one or two plain sentences at the top of the panel. Rewrite them when the dates change.
-- `SHOW[stop]`: the one or two spots drawn in the panel (keep it short), for the overall picture. The other spots stay in `SPOTS` as reference.
-- `NOTES[stop]`: a short forecast line on a card, only where its timing is very different from the rest of the area (Mount Hiei, Kōshō-ji, Shimogamo, Kinkaku-ji, Koyasan). Cards listed in `CARDS` still get the "Autumn leaves" filter tag.
-- `CHECKED`, `SOURCES`, `CONTEXT` (one line on the city-level forecasts) and the chart's range (`START`, `END`).
-- Stay badges use Weathernews when a spot has it, otherwise the tenki.jp period (`window()`).
+### Autumn leaves (`source/leaves.py`)
+`CARDS[area]` lists the cards known for autumn leaves, by their name in data.py. Those cards get the "Autumn leaves" mood filter (shown as a filter chip, not as a tag on the card). The build stops if a name doesn't match a card.
 
-The timeline is plain HTML and CSS, so it works without JavaScript: per spot, a red Weathernews bar from the start of peak to the start of falling (solid if it's on our list, striped if it's only nearby) and a thin blue tenki.jp bar for its peak period, the stay days as shaded bands, a legend, the dates written under each name, and a tooltip on hover or tap. Bar colours were checked with the dataviz palette validator: red `#D9483B` / blue `#3F6FB0` on light, `#E8604E` / `#6A96DA` on dark.
-
-**To refresh the forecast:** open the Weathernews spot pages (ids in `WN_IDS`; each says 見頃予想 "見頃 X月Y日頃〜" and "落葉はじめ") and the tenki.jp spot pages (tenki.jp/kouyou/6/ by prefecture; each says 今年の見頃予想). tenki.jp's national overview is tenki.jp/kouyou/expectation.html. Update `SPOTS`, `CHECKED` and the verdicts, then cross-check against official sources: the JMA average dates (data.jma.go.jp/sakura/data/phn_014.html) and Kyoto City's reports (from late October). Light-up dates (Kiyomizu-dera, Genkyū-en) are announced by the temples, usually in October or November.
+Until v2.0 every tab had a forecast timeline (Weathernews and tenki.jp dates, our stay days shaded, a verdict per stop). It was trip-specific, so it was removed; the code and the 2026 data are on the `archive/trip-2026` branch, `WN_IDS` is still in `leaves.py`, and `source/tools/leaves_weathernews.py` / `leaves_tenki.py` can still read the forecasts. How it was refreshed: the Weathernews spot pages (見頃予想 "見頃 X月Y日頃〜" and "落葉はじめ"), the tenki.jp spot pages (tenki.jp/kouyou/6/, 今年の見頃予想), cross-checked with the JMA average dates and Kyoto City's reports. Light-up dates are announced by the temples in October or November.
 
 ### Map settings (`map=dict(...)`)
 - `k`: map units per km (the scale). `W` and `H`: canvas size (100 wide). `ycenter_shift`: moves the content down to leave room at the top.
 - `scale_km` and `scale_lbl`: the scale bar, e.g. 0.5 and "500 m".
 - `labels`: area names drawn on the map, as (text, lat, lon, anchor).
 - `river`: optional list of (lat, lon) points drawn as a line (the Kamo River in Kyoto).
-- `outliers`: places too far away to draw to scale. Each is pinned at the edge: (name or [names], y, label, "left" or "right").
+- `outliers`: places too far away to draw to scale. Each is pinned at the edge: (name or [names], y, label, "left" or "right"). Labels give a direction and a name ("← Saihō-ji", "Uji ↓"), no distance.
 
-`build_map` projects coordinates onto the canvas, runs a small force layout so that pins don't overlap (each one stays tied to its true spot with a thin line), and adds the hotel star(s). After changing places, look at the map (the test screenshots, or open `index.html`) and move any labels or edge pins that collide.
+`build_map` projects coordinates onto the canvas, runs a small force layout so that pins don't overlap (each one stays tied to its true spot with a thin line), and centres on the places themselves (there's no hotel star since v2.0). After changing places, look at the map (the test screenshots, or open `index.html`) and move any labels or edge pins that collide.
 
 ## 5. Adding places
 
 **From a message.** The user sends a name, a Google Maps link and a line about the place.
 1. Get the coordinates. Fetching the short link redirects to a URL containing `!3d<lat>!4d<lon>`, which are the place's exact coordinates. (The `@lat,lon` part is only the map's viewport.)
-2. Add the tuple to the right stop. Use the user's own words for the description and pick tags that match what they said.
+2. Add the tuple to the right tab, with `""` as the distance. Use the user's own words for the description and pick tags that match what they said.
 
 **From a shared Google Maps list:**
 ```
-python3 source/read_gmaps_list.py <list link> <hotel lat> <hotel lon> > list.json
+python3 source/read_gmaps_list.py <list link> <lat> <lon> > list.json
 ```
-This gives every place with the note the user wrote, its coordinates and distance, and a `?cid=` Maps link. Drop places that are already in the guide, and say which ones you skipped.
+This gives every place with the note the user wrote, its coordinates, and a `?cid=` Maps link. The lat/lon is only a reference point for the `km` field it prints (any point in the area will do; the guide doesn't show it). Drop places that are already in the guide, and say which ones you skipped.
 
-**Before publishing, check practical facts** on the place's Maps page or an official site: closed or temporarily closed, the weekly closing day, reservations, seasonal opening, ferry seasons, light-up dates. Put what matters into the description, for example "Closed Wednesdays, which doesn't clash with our dates", and give the user the sources.
+**Before publishing, check practical facts** on the place's Maps page or an official site: closed or temporarily closed, the weekly closing day, reservations, seasonal opening, ferry seasons, light-up dates. Put what matters into the description, for example "Closed Wednesdays", and give the user the sources. Seasonal details that change every year (light-up dates, booking windows) go in with their year, e.g. "(2026: Nov 21-30)", next to the pattern that repeats ("an autumn night light-up in late November").
 
 **Writing style:**
 - Use plain, short sentences. **No long dashes** (the em dash, or a spaced en dash), because they read as AI-written. Use a full stop or a comma instead. Date and distance ranges use a plain hyphen: "Nov 16-20", "4-6 km".
@@ -200,14 +195,14 @@ This gives every place with the note the user wrote, its coordinates and distanc
 - Keep the user's voice ("we've been before", "must go"), and don't invent experiences.
 - If a place's name on the map is only in Japanese, use an English name on the card and add "Called 豆の湯 on the map."
 
-## 6. Adding a stop
+## 6. Adding an area
 
-1. Add the hotel (or starting point) and the place list, following an existing stop. The newest pattern is in `HK_RAW` / `HIKONE`.
-2. Add the stop to `CITIES` in travel order. Tabs, "Next stop" links and the per-stop CSS are all generated from that list.
+1. Add the place list and the area dict, following an existing one (`HK_RAW` / `SHIGA` is a good pattern).
+2. Add it to `CITIES` where it fits in the tab order. Tabs, "Next" links and the per-tab CSS are all generated from that list.
 3. Add a header illustration to `ART` in `common.py`. These are small hand-written SVGs on a 200×170 canvas, using `INK` outlines and warm flat colours. Add a matching gradient for `.hero-<key>` in `build_site.py`, in both the light CSS and the dark `HEROES` list.
-4. Add the stop's forecast to `leaves.py` (`SPOTS`, `STAYS`, `VERDICT`, and `CARDS` if any of its places have a forecast).
+4. List any autumn-leaves places in `leaves.CARDS`.
 5. Add any new local-script characters (the `jp` name, new category labels) to `JP_CHARS` in `build_site.py`. The Japanese font is downloaded as a subset containing only those characters.
-6. Build, test, and check the map screenshot.
+6. Add the Chinese for every new text to `zh.py`, then build, test, and check the map screenshot.
 
 ## 7. Growing it into other trips and countries
 
@@ -222,12 +217,12 @@ Each trip can be its own page: either a subfolder on a shared trips site (for ex
 
 | What | Where today | Change to |
 |---|---|---|
-| Brand text "Japan 2026", "Japan trip guide" | `build_site.py` (header, kicker, footer, page title) | a `TRIP` dict in data.py: title, year, tagline |
+| Brand text "Japan guide", kicker "Japan guide · Kansai" | `build_site.py` (header, kicker, footer, page title) | a `TRIP` dict in data.py: title, region, tagline |
 | Local-script font (Noto Sans JP) and `JP_CHARS` | `build_site.py` font import | per-trip font family (e.g. Noto Sans KR or SC) and its character list |
 | Category labels in local script (`jp` in `CATS`) | `data.py` | per trip; the categories themselves can stay |
 | Header art | `ART` in `common.py` | add art per stop |
 | The `#jp26` wrapper id and `jp-` link prefixes | everywhere (CSS and links) | can stay as is (just a name), or rename to `#guide` |
-| Distance helpers per stop | `data.py` | one generic `dist(hotel, lat, lon)` |
+| Trip parts (hotels, dates, reservations, forecast) | archive/trip-2026 branch | bring back from there for a trip guide, or keep the general layout |
 | The Squarespace variant | `build_site.py` | can be dropped for new trips |
 
 Keep the shared parts shared: `styles.py` (design), `common.py` (map drawing and icons), the page structure in `build_site.py`, and `test_site.py`.
@@ -264,7 +259,7 @@ Keep the shared parts shared: `styles.py` (design), `common.py` (map drawing and
 
 ## 11. Other outputs
 
-- **Google My Maps:** `python3 source/build_mymaps.py` writes one .kml file per stop: numbered pins, category colours, descriptions, hotels as stars. Import each into a layer of a My Maps map. If pins all come in one colour, use "Group places by: Category".
+- **Google My Maps:** `python3 source/build_mymaps.py` writes one .kml file per area: numbered pins, category colours, descriptions. Import each into a layer of a My Maps map. If pins all come in one colour, use "Group places by: Category".
 - **Offline keepsake:** after a build, `python3 source/export_offline.py` writes `source/out/offline/Japan trip guide 2026.html` and `... (Chinese).html`: one unlocked file per language with the photos (re-encoded smaller), thumbnails, icons and fonts inside, about 35 MB each. Keep both in one folder so the 中文 / EN button works. Maps and outside links still need the internet.
 - **PDF:** `build_pdf.py` makes the original printable guide (Osaka and Shirahama). It would need updating for the other stops.
 - **Editable doc:** an early Claude Docs version of the guide exists (Osaka and Shirahama only) and is out of date. The website is now the reference.
@@ -278,12 +273,14 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - `maps_info.py out.json <cid>...`: name, category, address, closed status, price range, hours and photo links from Google Maps. Get the cids from `read_gmaps_list.py`.
 - `maps_photos.py out.json <cid>...`: up to 24 photo links per place, to find a dish or inside photo.
 - `page_images.py <url>...`: the large images on any page, to find a photo on a shop's site, a blog or a guide.
-- `leaves_weathernews.py out.json` and `leaves_tenki.py out.json`: the two leaves forecasts (see "Autumn leaves forecast" in section 4). Copy the results into `leaves.py`.
+- `leaves_weathernews.py out.json` and `leaves_tenki.py out.json`: the two leaves forecasts (only for a trip guide; see "Autumn leaves" in section 4).
+- `replace_text.py changes.json`: change several texts in English and Chinese at once.
+- `zh_unused.py [--remove]`: find Chinese entries for text that's gone from the page.
 
 ### Places and practical facts
 - Coordinates come from the Maps link's `!3d<lat>!4d<lon>`, not `@lat,lon` (that's the map view, not the pin).
 - Google Maps, without signing in, usually shows only today's opening hours. Closing days and seasonal hours come from the shop's own site, Tabelog, the temple's site or a tourism site. Always give the user the source.
-- Check before publishing: closing days that fall on our dates, reservation-only places (e.g. Saihō-ji, Rurikō-in in autumn), light-up dates and last entry, and whether a place has closed (Maps "Temporarily closed").
+- Check before publishing: weekly closing days, reservation-only places (e.g. Saihō-ji, Rurikō-in in autumn), light-up dates and last entry, and whether a place has closed (Maps "Temporarily closed").
 - Sites that block automated browsers (Tabelog in some cases, rurikoin, 4travel): don't try to get around the block. Use another source, or ask the user to open the page.
 - A day-use (non-guest) bath at a hotel often has its own hours and blackout days (weekends, days before holidays). Check the hotel's day-use page, not the room booking page.
 
@@ -295,6 +292,13 @@ All need Playwright with Chromium, and write their results to the JSON file name
 ### Chinese version
 - New English text must have its Chinese in `zh.py`. The build lists what's missing in `source/out/zh-missing.txt`.
 - Dates are converted automatically ("Nov 23" becomes 11月23日). Phone-width date ticks use the short "11/10" form so they don't overlap.
+
+### Turning the trip guide into a general guide (v2.0)
+- Save the trip version first. Tag pushes are refused by the session's git proxy (403), but a branch push works: `git push origin <commit>:refs/heads/archive/trip-2026`.
+- Find trip wording with a regex over every card's area and description, and over the built page's visible text: dates (Nov, Dec, 2026), hotel, guesthouse, stay, trip, reservation/booked, "want to", "not tried yet", "if we", "this time", "last time", "our dates".
+- Keep our voice and opinions ("must go", "we've been before", "recommended by a colleague"). Cut only plans and trip logistics ("want to try", "so not on Mon Nov 23", "a few minutes from the hotel"). Keep useful seasonal facts as the repeating pattern plus the year ("(2026: until Dec 6, ...)").
+- Change each English text and its Chinese together: replace the `zh.py` line whose key is the old English with the new pair, so the two never drift. `source/tools/replace_text.py changes.json` does this for a list of [old, new, Chinese].
+- After the build, `source/tools/zh_unused.py --remove` deletes the `zh.py` entries the page no longer uses.
 
 ### Checking the work
 - Look at the screenshots in `source/out/test/`, and the drawn map whenever places change. Pins near the edge can be cut off: adjust the map's `H` and `ycenter_shift` in data.py.
@@ -344,7 +348,8 @@ All need Playwright with Chromium, and write their results to the JSON file name
 - **v1.33.1:** Kiyomizu-dera light-up dates.
 - **v1.34:** leaves forecast Nov 23 (Kyoto, Shiga, Nara).
 - **v1.35:** Simplified Chinese version of the whole guide (zh.html) with an EN / 中文 switch.
-- **v1.36:** seven more Kyoto places from the list (Dec 1).
+- **v1.36:** seven more Kyoto places from the list (Dec 1). Last trip version, kept on the `archive/trip-2026` branch.
+- **v2.0 (Dec 10):** a general guide to the areas: hotels, distances, dates, reservations and the forecast removed, trip plans taken out of the notes, tabs reordered.
 - **After the trip (Dec 3):** offline keepsake export (`export_offline.py`), research helpers moved into `source/tools/`, and section 12 on what we learned.
 - **v1.30:** nine more Osaka places.
 - **v1.29:** Kyoto to-do box (HARUKA ticket link); stops can have a `todo` list of (text, button label, url).

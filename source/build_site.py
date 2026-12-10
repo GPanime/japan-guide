@@ -8,17 +8,16 @@ Writes:
   source/out/squarespace-v<VER>.html  the older Squarespace Code Block variant (no JavaScript), kept for reference
 
 How the page works (details in docs/GUIDE.md):
-  * Everything is generated from source/data.py (stops, hotels, places) and source/common.py (icons, art, maps).
+  * Everything is generated from source/data.py (areas and places) and source/common.py (icons, art, maps).
   * Tabs switch stops with :target (plain anchor links); filters use hidden inputs + CSS :has(). No JS needed for these.
   * The GitHub version adds a small script for dark mode, the theme switch and the embedded Google map.
 """
 import os, re, sys, itertools, urllib.parse
 from datetime import timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from data import PHOTOS, BOOKED
-from common import CATS, CITIES, LATER, TAGS, ICONS, ART, PIN, CAM, HEART, build_map, esc, tag_html, photos
+from data import PHOTOS
+from common import CATS, CITIES, TAGS, ICONS, ART, PIN, CAM, HEART, build_map, esc, tag_html, photos
 import styles  # base stylesheet, scoped under #jp26
-import leaves as LV  # autumn leaves forecast (source/leaves.py)
 import i18n as I  # English and Chinese pages (source/i18n.py, translations in source/zh.py)
 from i18n import L, T, zdate
 
@@ -95,15 +94,6 @@ def videos_box(city):
             f'<span>{L("handy to watch before a day out", "出门前可以先看看")}{fromvids}</span></div><div class="vidgrid">{items}</div></section>')
 
 
-def reservations_box(city):
-    """A short list of the reservations we've made in this stop, each linking to its card."""
-    b = BOOKED.get(city["key"])
-    if not b: return ""
-    idx = {p[1]: i + 1 for i, p in enumerate(city["places"])}
-    items = "".join(f'<li><a href="#jp-{city["key"]}-p-{idx[n]}"><span class="bi i-check"></span><b>{esc(when)}</b> {esc(n)}</a></li>' for n, when in b.items())
-    return f'<section class="resv"><h2>Our reservations</h2><ul>{items}</ul></section>'
-
-
 def card(city, i, p, view):
     cat, name, area, km, tags, desc, maps, pq = p[:8]
     c = CATS[cat]
@@ -114,111 +104,19 @@ def card(city, i, p, view):
         count = f'<span class="phn">1 / {len(bases)}</span>' if len(bases) > 1 else ""
         ph_h = (f'<div class="ph"><a href="#jp-{city["key"]}-ph-{i}" aria-label="{L("Enlarge photo of ", "放大照片：")}{esc(T(name))}"><img src="{bases[0]}-800.webp" alt="{esc(T(name))}" loading="lazy"></a>'
                 f'{count}{photo_src(ph[1], ph[2], "phsrc")}</div>')
-    booked = BOOKED.get(city["key"], {}).get(name)
-    shown_tags = [t for t in tags if t != "Autumn leaves" and not (booked and t == "Book ahead")]
+    shown_tags = [t for t in tags if t != "Autumn leaves"]   # a filter, not a tag on the card
     tags_h = "".join(tag_html(t) for t in shown_tags)
-    book_h = f'<div class="bookd"><span class="bi i-check"></span><b>Reserved</b> · {esc(booked)}</div>' if booked else ""
-    return f'''<article class="card{' hasph' if ph else ''}{' booked' if booked else ''}" id="jp-{city['key']}-{view}-{i}" data-n="{i}" data-cat="{cat}" data-tags="{esc('|'.join(tags))}" style="--c:{c['color']}">
+    return f'''<article class="card{' hasph' if ph else ''}" id="jp-{city['key']}-{view}-{i}" data-n="{i}" data-cat="{cat}" data-tags="{esc('|'.join(tags))}" style="--c:{c['color']}">
   {ph_h}<div class="num" aria-hidden="true">{i}</div>
   <div class="cbody">
     <h3>{esc(name)}</h3>
-    {book_h}
-    <div class="meta"><span class="catlbl">{T(c['title'])} · </span>{esc(area)} <span class="dot">•</span> {esc(km)}</div>
+    <div class="meta"><span class="catlbl">{T(c['title'])} · </span>{esc(area)}{f' <span class="dot">•</span> {esc(km)}' if km else ''}</div>
     {f'<div class="tags">{tags_h}</div>' if tags_h else ''}
     <p>{esc(desc)}</p>
-    {leaves_line(city, name)}
     <div class="btns"><a class="btn" href="{esc(maps)}" {EXT}><span class="bi i-pin"></span>Open in Maps</a>
     <a class="btn ghost" href="{esc(photos(pq))}" {EXT}><span class="bi i-cam"></span>Photos</a>
     <button type="button" class="btn ghost onmap" data-onmap="{i}" hidden><span class="bi i-map"></span>Show on map</button></div>
   </div></article>'''
-
-
-# ---------- autumn leaves forecast ----------
-LV_START, LV_END = LV.day(LV.START), LV.day(LV.END)
-LV_DAYS = (LV_END - LV_START).days + 1
-
-
-def lv_pct(d):
-    return max(0.0, min(100.0, (d - LV_START).days / LV_DAYS * 100))
-
-
-def lv_spot(k, name):
-    return next(sp for sp in LV.SPOTS[k] if sp[0] == name)
-
-
-def lv_stays(k):
-    return [(lbl, LV.day(a), LV.day(b)) for lbl, a, b in LV.STAYS[k]]
-
-
-def lv_text(sp, about=""):
-    """'peak from Nov 22, falling from Dec 9 (Weathernews); tenki.jp: late Nov-early Dec' for one spot."""
-    name, p, f, t = sp
-    tr = LV.tenki_range(t)
-    parts = []
-    if p: parts.append(L(f"peak from {about}{LV.fmt(LV.day(p))}, falling from {about}{LV.fmt(LV.day(f))} (Weathernews)",
-                         f"{LV.fmt(LV.day(p))}起最佳，{LV.fmt(LV.day(f))}起开始落叶（Weathernews）"))
-    if tr: parts.append(f"tenki.jp: {tr[2]}")
-    return L("; ", "；").join(parts)
-
-
-def leaves_line(city, name):
-    """A short forecast note on a card, only where leaves.NOTES has one (timing very different from the area)."""
-    note = LV.NOTES.get(city["key"], {}).get(name)
-    if not note: return ""
-    return f'<div class="lvcard"><span class="bi i-leaf"></span><div><span class="lvt">{L("Leaves: ", "红叶：")}</span>{esc(note)}</div></div>'
-
-
-def leaves_panel(city):
-    """Per-stop panel: verdict, then a timeline with one row per forecast spot (two forecasters) and the stay days shaded."""
-    k = city["key"]
-    if k not in LV.SPOTS: return ""
-    stays = lv_stays(k)
-    one = timedelta(days=1)
-    grid = "".join(f'<i class="lvgrid" style="left:{lv_pct(LV.day(t)):.2f}%"></i>' for t in ("11/10", "11/20", "11/30", "12/10"))
-    bands = "".join(f'<i class="lvband" style="left:{lv_pct(a):.2f}%;width:{lv_pct(b + one) - lv_pct(a):.2f}%"></i>' for _, a, b in stays)
-    blabels = "".join(f'<span class="lvbl" style="left:{(lv_pct(a) + lv_pct(b + one)) / 2:.2f}%;top:{0 if i % 2 == 0 else 14}px">{esc(T(lbl))}</span>'
-                      for i, (lbl, a, b) in enumerate(stays))
-    ticks = "".join(f'<span style="left:{lv_pct(LV.day(t)):.2f}%">{lbl}</span>'
-                    for t, lbl in (("11/10", L("Nov 10", "11/10")), ("11/20", L("Nov 20", "11/20")), ("11/30", L("Nov 30", "11/30")), ("12/10", L("Dec 10", "12/10"))))
-    rows = []
-    has = {"wn": False, "tk": False}
-    for name in LV.SHOW[k]:
-        sp = lv_spot(k, name)
-        _, p, f, t = sp
-        tr = LV.tenki_range(t)
-        dates = []
-        if p: dates.append(LV.fmt_range(LV.day(p), LV.day(f)))
-        if tr: dates.append(f"tenki.jp {tr[2]}")
-        peak, fall = LV.window(sp)
-        tip = (f"{T(name)}{L(': ', '：')}{lv_text(sp)}{L('. ', '。')}" + L(" ", "").join(f"{T(lbl)}{L(': ', '：')}{LV.status(peak, fall, a, b)[1]}{L('.', '。')}" for lbl, a, b in stays))
-        bars = ""
-        if p:
-            has["wn"] = True
-            bars += f'<i class="lvbar" style="left:{lv_pct(LV.day(p)):.2f}%;width:{lv_pct(LV.day(f)) - lv_pct(LV.day(p)):.2f}%"></i>'
-        if tr:
-            has["tk"] = True
-            bars += f'<i class="lvtk" style="left:{lv_pct(tr[0]):.2f}%;width:{max(lv_pct(tr[1] + one) - lv_pct(tr[0]), 1.5):.2f}%"></i>'
-        rows.append(f'<div class="lvrow" role="listitem" tabindex="0"><div class="lvname"><b>{esc(T(name))}</b><small>{esc(" · ".join(dates))}</small></div>'
-                    f'<div class="lvtrack">{bars}<span class="lvtip">{esc(tip)}</span></div></div>')
-    stay_txt = " · ".join(f"{T(lbl)}{L(': ', '：')}{LV.fmt_range(a, b)}" for lbl, a, b in stays)
-    if k in LV.STAY_TITLE: stay_txt = f"{T(LV.STAY_TITLE[k])} {stay_txt}"
-    legend = ""
-    if has["wn"]: legend += '<span><i class="sw sw-bar"></i>Weathernews: peak until leaves start to fall</span>'
-    if has["tk"]: legend += '<span><i class="sw sw-tk"></i>tenki.jp: peak period</span>'
-    srcs = " · ".join(f'<a href="{esc(u)}" {EXT}>{esc(t)}</a>' for t, u in LV.SOURCES)
-    return f'''<section class="leaves" id="jp-{k}-leaves">
-    <div class="lvtxt"><div class="lvjp">紅葉</div><h2>Autumn leaves forecast</h2>
-      <p class="lvverdict">{esc(T(LV.VERDICT[k]))}</p>
-      <p class="lvnote">{L(f"Places that peak much earlier or later say so on their card. Checked {LV.CHECKED}.", f"最佳时间明显更早或更晚的地方，会在各自的卡片上注明。{zdate(LV.CHECKED)}查询。")}</p>
-      <p class="lvsrc">{L("Sources: ", "来源：")}{srcs}</p></div>
-    <div class="lvwrap"><div class="lvchart">
-      <div class="lvbands" aria-hidden="true">{grid}{bands}</div>
-      <div class="lvhead" aria-hidden="true"><span></span><div class="lvtrack">{blabels}</div></div>
-      <div class="lvrows" role="list" aria-label="Forecast by spot">{"".join(rows)}</div>
-      <div class="lvaxis" aria-hidden="true"><span></span><div class="lvtrack">{ticks}</div></div></div>
-      <div class="lvlegend">{legend}
-        <span><i class="sw sw-stay"></i>{esc(stay_txt)}</span></div></div>
-  </section>'''
 
 
 def by_type(city):
@@ -241,11 +139,11 @@ def area_panel(city):
     num = {i + 1: p for i, p in enumerate(city["places"])}
     idx = {p[1]: i for i, p in num.items()}
     rows = []
-    for name, dist, names in city["areas"]:
+    for name, names in city["areas"]:
         chips = "".join(
             f'<a class="achip {pcls_for(num[idx[n]])}" data-pin="{idx[n]}" href="#jp-{city["key"]}-p-{idx[n]}" style="--c:{CATS[num[idx[n]][0]]["color"]}"><b>{idx[n]}</b>{esc(T(n))}</a>'
             for n in names)
-        rows.append(f'<div class="arow"><div class="aname">{esc(name)}<span>{esc(dist)}</span></div><div class="achips">{chips}</div></div>')
+        rows.append(f'<div class="arow"><div class="aname">{esc(name)}</div><div class="achips">{chips}</div></div>')
     return (f'<details class="areas"><summary>Pick by area <span>places close together, to combine in one outing</span></summary>'
             f'<div class="arows">{"".join(rows)}</div></details>')
 
@@ -258,11 +156,11 @@ def by_area(city):
     num = {i + 1: p for i, p in enumerate(city["places"])}
     idx = {p[1]: i for i, p in num.items()}
     out, groups = [], []
-    for name, dist, names in city["areas"]:
+    for name, names in city["areas"]:
         cards = "\n".join(card(city, idx[n], num[idx[n]], "a") for n in names)
         groups.append([num[idx[n]] for n in names])
         out.append(f'''<section class="sec asec">
-  <div class="ahead"><h2>{esc(name)}</h2><span>{L(f"{esc(dist)} from the hotel", f"距酒店{esc(dist)}")}</span></div>
+  <div class="ahead"><h2>{esc(name)}</h2></div>
   <div class="grid">{cards}</div>
 </section>''')
     return "\n".join(out), groups
@@ -324,57 +222,34 @@ def city_panel(city, nxt):
     map_t = build_map(city, pin_href=lambda i: f"#jp-{k}-p-{i}", pin_class=pcls).replace('class="map"', 'class="map map-t"', 1)
     map_a = build_map(city, pin_href=lambda i: f"#jp-{k}-a-{i}", pin_class=pcls).replace('class="map"', 'class="map map-a"', 1) if has_area else ""
 
-    day1 = ""
-    if city["day1"]:
-        todo = "".join(f'<p class="todo"><b>{L("To do:", "待办：")}</b> {esc(T(t))}</p><a class="btn" style="--c:#D9483B" href="{esc(u)}" {EXT}>{esc(T(lbl))} →</a>'
-                       for t, lbl, u in city.get("todo", []))   # reminders with a link, e.g. a ticket to buy before a travel day
-        day1 = f'<div class="box dark"><h3>{T(city["day1"][0])}</h3><p>{esc(T(city["day1"][1]))}</p>{todo}</div>'
+    info = ""
+    if city.get("info"):   # a short practical note for the area, e.g. getting around
+        info = f'<div class="box dark"><h3>{T(city["info"][0])}</h3><p>{esc(T(city["info"][1]))}</p></div>'
     how = ""
-    if city["stop"] == 1:
-        how = L('<div class="box how"><h3>How this works</h3><p>Nothing here is planned by the hour. Each day, pick from the options by mood, '
-                'energy and weather. Filter below, tap <b>Open in Maps</b> for directions, or <b>Photos</b> to see what a place looks like.</p></div>',
-                '<div class="box how"><h3>怎么用</h3><p>这里没有按小时排的行程。每天根据心情、体力和天气从选项里挑。'
-                '可以在下面筛选，点<b>在地图中打开</b>看路线，点<b>照片</b>看看地方长什么样。</p></div>')
-    if city.get("hotel2"):
-        hotel_boxes = (f'<div class="box"><h3>{L("Hotel 1", "酒店1")} · {T(city["dates"])}</h3><p>{esc(T(city["hotel_name"]))}{L(", ", "，")}{esc(T(city["hotel_note"]))}{L(".", "。")}</p>'
-                       f'<a class="btn" style="--c:#3A2E2A" href="{esc(city["hotel"]["maps"])}" {EXT}><span class="bi i-pin"></span>Open in Maps</a></div>'
-                       f'<div class="box"><h3>{L("Hotel 2", "酒店2")} · {T(city["hotel2_dates"])}</h3><p>{esc(T(city["hotel2_name"]))}{L(", ", "，")}{esc(T(city["hotel2_note"]))}{L(".", "。")}</p>'
-                       f'<a class="btn" style="--c:#3A2E2A" href="{esc(city["hotel2"]["maps"])}" {EXT}><span class="bi i-pin"></span>Open in Maps</a></div>')
+    if city is CITIES[0]:
+        how = L('<div class="box how"><h3>How this works</h3><p>These are the places we saved for each area, with our notes. Filter by type and mood, '
+                'tap <b>Open in Maps</b> for directions, or <b>Photos</b> to see what a place looks like.</p></div>',
+                '<div class="box how"><h3>怎么用</h3><p>这里是我们为每个地区收藏的地方，附上我们的备注。可以按类型和心情筛选，'
+                '点<b>在地图中打开</b>看路线，点<b>照片</b>看看地方长什么样。</p></div>')
+    basics = f'<section class="basics {"two" if how and info else "one"}">{how}{info}</section>' if (how or info) else ""
+    if nxt:
+        nxt_h = f'<a class="nextstop" href="#jp-city-{nxt["key"]}">{L("Next: ", "下一个：")}<b>{T(nxt["name"])}</b> <span>→</span></a>'
     else:
-        hotel_boxes = (f'<div class="box"><h3>{T(city.get("hotel_box_title")) or L("Home base · ", "住处 · ") + T(city["nights"])}</h3><p>{esc(T(city["hotel_name"]))}{L(", ", "，")}{esc(T(city["hotel_note"]))}{L(".", "。")}</p>'
-                       f'<a class="btn" style="--c:#3A2E2A" href="{esc(city["hotel"]["maps"])}" {EXT}><span class="bi i-pin"></span>Open in Maps</a></div>')
-    basics_cls = "basics" if (how or city.get("hotel2")) else "basics two"
-    nxt_h = ""
-    if city.get("next_back"):
-        b = city["next_back"]
-        nxt_h = f'<a class="nextstop" href="#jp-city-{b[0]}">{L("Next stop: ", "下一站：")}<b>{T(b[1])}</b> <span>{T(b[2])} →</span></a>'
-    elif nxt and nxt.get("optional"):
-        after = CITIES[CITIES.index(nxt) + 1]
-        nxt_h = (f'<a class="nextstop" href="#jp-city-{after["key"]}">{L("Next stop: ", "下一站：")}<b>{T(after["name"])}</b> <span>{T(after["dates"])} →</span></a>'
-                 f'<a class="nextstop opt" href="#jp-city-{nxt["key"]}">{T(nxt.get("maybe_label", "Maybe on the way"))}{L(": ", "：")}<b>{T(nxt["name"])}</b> <span>{T(nxt.get("tabdates", "optional stop").lower())} →</span></a>')
-    elif nxt:
-        nxt_h = f'<a class="nextstop" href="#jp-city-{nxt["key"]}">{L("Next stop: ", "下一站：")}<b>{T(nxt["name"])}</b> <span>{T(nxt["dates"])} →</span></a>'
-    else:
-        nxt_h = L('<a class="nextstop" href="#jp-city-osaka">Back to <b>Osaka</b> <span>←</span></a>', '<a class="nextstop" href="#jp-city-osaka">回到<b>大阪</b> <span>←</span></a>')
+        nxt_h = L(f'<a class="nextstop" href="#jp-city-{CITIES[0]["key"]}">Back to <b>{CITIES[0]["name"]}</b> <span>←</span></a>',
+                  f'<a class="nextstop" href="#jp-city-{CITIES[0]["key"]}">回到<b>{T(CITIES[0]["name"])}</b> <span>←</span></a>')
 
     html = f'''<div class="city" id="jp-city-{k}">
   <section class="hero hero-{k}">
     <div class="txt">
-      <div class="kicker">{T(city.get("kicker")) or L("Japan trip guide · stop ", "日本旅行指南 · 第") + str(city["stop"]) + L("", "站")}</div>
+      <div class="kicker">{L("Japan guide · Kansai", "日本指南 · 关西")}</div>
       <h1>{T(city["name"])}</h1>
       <div class="jpbig">{L(city["jp"], city["name"].upper())}</div>
       <div class="sub">{T(city["sub"])}</div>
-      <div class="pill">{T(city.get("pill")) or (T(city["dates"]) + " · " + T(city["nights"]) if not city.get("hotel2") else T(city["dates"]) + L(" &amp; ", "、") + T(city["hotel2_dates"]))}</div>
+      <div class="pill">{L(f"{n} places", f"{n}个地点")}</div>
     </div>
     <div class="art">{ART[city["art"]]}</div>
   </section>
-  <section class="{basics_cls}">
-    {how}
-    {hotel_boxes}
-    {day1 or '<div class="box dark"><h3>Still researching</h3><p>Only a few places so far. More food and sights will be added before the trip.</p></div>'}
-  </section>
-  {reservations_box(city)}
-  {leaves_panel(city)}
+  {basics}
   {videos_box(city)}
   <div class="planner">
     <div class="maincol">
@@ -387,7 +262,7 @@ def city_panel(city, nxt):
     <aside class="mapcol">
       <div class="mapbox"><input class="vh maptog" type="checkbox" id="{pid("maptog")}"><label class="maphead" for="{pid("maptog")}">{L(f"{city['name']} at a glance", f"{T(city['name'])}一览")} <span>{(L(f"{n} places", f"{n}个地点") if n else L("no places yet", "还没有地点"))}</span></label>
         <div class="mapbody">{map_t}{map_a}
-        <p class="mapnote">{L("Tap a pin to jump to that place. Distances are straight-line from ", "点地图上的编号跳到对应地点。距离是从")}{L("hotel 1 / hotel 2", "酒店1 / 酒店2") if city.get("hotel2") else (T(city["hotel_name"]) if city.get("optional") else L("the hotel", "酒店"))}{L(" (★).", "（★）算起的直线距离。")}</p>
+        <p class="mapnote">{L("Tap a pin to jump to that place.", "点地图上的编号跳到对应地点。")}</p>
         <div class="gmap" data-city="{k}" hidden><div class="gmap-head"><span class="gmap-sel"></span><a class="gmap-open" href="#" {EXT}>Open in Google Maps</a></div>
           <iframe title="{L("Google map of ", "谷歌地图：")}{esc(T(city["name"]))}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <a class="gmap-jump" href="#" hidden>Go to this place's card ↓</a></div></div>
@@ -432,9 +307,10 @@ def city_panel(city, nxt):
     return html, "\n".join(css)
 
 
-VERSION = "1.36"
-VDATE = "Dec 1, 2026"
+VERSION = "2.0"
+VDATE = "Dec 10, 2026"
 CHANGELOG = [
+    ("2.0", "Dec 10, 2026", "Now a general guide to the areas: hotels, distances, trip dates, reservations and the autumn leaves forecast are gone, and trip plans are out of the notes. Tabs run Osaka, Kyoto, Nara, Shiga, Wakayama, Shirahama. The trip version is kept on the archive/trip-2026 branch."),
     ("1.36", "Dec 1, 2026", "Kyoto: seven more places from our list (our favorite incense store, Eikandō and Tō-ji with their light-ups, Pontochō, an oden shop, Takayasu ramen and a classical music cafe)."),
     ("1.35", "Nov 29, 2026", "Simplified Chinese version of the whole guide (zh.html), with an EN / 中文 button in the top bar. Same password; temples and sights have their Chinese names."),
     ("1.34", "Nov 23, 2026", "Autumn leaves forecast checked again on Nov 23 for Kyoto, Shiga and Nara: Kyoto is at its peak now, Tōfuku-ji included."),
@@ -502,33 +378,22 @@ def check_photos():
 
 def render(lang):
     """Build the page in one language. Returns (squarespace snippet, GitHub Pages page)."""
-    I.set_lang(lang); LV.LANG = lang
+    I.set_lang(lang)
     panels, city_css = [], []
     for i, city in enumerate(CITIES):
         nxt = CITIES[i + 1] if i + 1 < len(CITIES) else None
         h, c = city_panel(city, nxt)
         panels.append(h); city_css.append(c)
 
-    tabs = "".join(f'<a class="tab{" opt" if c.get("optional") else ""}" href="#jp-city-{c["key"]}" data-city="{c["key"]}"><b>{T(c["name"])}</b><small>{T(c.get("tabdates", c["dates"]))}</small></a>' for c in CITIES)
-    tabs += "".join(f'<span class="tab off" aria-disabled="true" title="Coming soon"><b>{n}</b><small>{d}</small></span>' for n, d, *_ in LATER)
-    later = "".join(f'<div class="lat" style="--c:{c}"><div class="latjp">{jp}</div><h3>{n}</h3>'
-                    f'<div class="latd">{d}</div><div class="latn">{note}</div><span class="soon">Coming soon</span></div>'
-                    for n, d, jp, c, note in LATER)
-
+    tabs = "".join(f'<a class="tab" href="#jp-city-{c["key"]}" data-city="{c["key"]}"><b>{T(c["name"])}</b><small>{L(c["jp"], c["name"].upper())}</small></a>' for c in CITIES)
     body = f'''
 <header class="bar"><div class="wrap">
-  <a class="brand" href="#jp-city-osaka"><i></i>{L("Japan", "日本")}<span>&nbsp;2026</span></a>
-  <nav class="tabs" aria-label="Trip stops">{tabs}</nav>
+  <a class="brand" href="#jp-city-{CITIES[0]["key"]}"><i></i>{L("Japan", "日本")}<span>{L("guide", "指南")}</span></a>
+  <nav class="tabs" aria-label="Areas">{tabs}</nav>
 </div></header>
 <main class="wrap">
   {"".join(panels)}
-  {"" if not LATER else '<section class="later">' + "<h2>Still to plan</h2><p>Options for the rest of the trip are on the way.</p>" + f'<div class="latgrid">{later}</div></section>'}
-  <section class="later-old" hidden>
-    <h2>Still to plan</h2>
-    <p>Options for the rest of the trip are on the way.</p>
-    <div class="latgrid">{later}</div>
-  </section>
-  <footer>{L(f"Japan trip guide · Version {VERSION} · updated {VDATE}", f"日本旅行指南 · 版本 {VERSION} · 更新于{zdate(VDATE)}")}</footer>
+  <footer>{L(f"Japan guide · Version {VERSION} · updated {VDATE}", f"日本指南 · 版本 {VERSION} · 更新于{zdate(VDATE)}")}</footer>
 </main>'''
     body = body.replace("<footer>", '<div class="foot">').replace("</footer>", "</div>")
     body = re.sub(r"<(/?)(header|main|nav|section|aside|article)\b", r"<\1div", body)
@@ -581,22 +446,16 @@ def render(lang):
   font-family: var(--display); font-weight: 600; font-size: 11.5px; }}
 {R} .achip:hover {{ border-color: var(--muted); }}
 {R} .empty {{ display: none; }}
-{R} .latgrid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
-@media (max-width: 680px) {{ {R} .latgrid {{ grid-template-columns: minmax(0, 1fr); }} }}
-{R} .box p.todo {{ margin-top: 12px; }}
-{R} .box p.todo + .btn {{ margin-top: 2px; }}
 {R} .soonnote {{ color: var(--muted); font-weight: 700; font-size: 14px; margin-top: 6px; }}
 {R} .basics.two {{ grid-template-columns: 1fr 1fr; }}
+{R} .basics.one {{ grid-template-columns: minmax(0, 1fr); }}
 {R} .tab {{ color: var(--ink); }}
 {R} .map .mriver {{ stroke: #A9D3E0; }}
 {R} .bi {{ width: 15px; height: 15px; display: inline-block; background: currentColor; flex: none; }}
 {R} .i-pin {{ -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22s7-7.2 7-12.2A7 7 0 0 0 5 9.8C5 14.8 12 22 12 22z M12 7.2a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z' fill-rule='evenodd'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22s7-7.2 7-12.2A7 7 0 0 0 5 9.8C5 14.8 12 22 12 22z M12 7.2a2.6 2.6 0 1 0 0 5.2a2.6 2.6 0 1 0 0-5.2z' fill-rule='evenodd'/%3E%3C/svg%3E\") center / contain no-repeat; }}
 {R} .i-cam {{ -webkit-mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E\") center / contain no-repeat; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E\") center / contain no-repeat; }}
 {R} .i-map {{ -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14'/%3E%3C/svg%3E") center / contain no-repeat; }}
-{R} .nextstop.opt {{ margin-top: 10px; border-style: dashed; }}
-{R} .tab.opt {{ border: 1.5px dashed var(--muted); padding: 4.5px 12.5px; }}
-{R} .tab.opt small {{ font-style: italic; }}
-{R} .hero-wakayama {{ background: linear-gradient(170deg, #FFF2DC, #FAD9B4 60%, #F5C5A0); border: 2px dashed #E0B892; }}
+{R} .hero-wakayama {{ background: linear-gradient(170deg, #FFF2DC, #FAD9B4 60%, #F5C5A0); }}
 {R} .hero-shiga {{ background: linear-gradient(170deg, #FFF0D8, #F8D6AE 60%, #F2C096); }}
 {R} .hero-kyoto {{ background: linear-gradient(170deg, #FFE6CF, #F7C7A6 60%, #F1AE8E); }}
 {R} .hero-shirahama .txt {{ position: relative; z-index: 1; }}
@@ -617,69 +476,7 @@ def render(lang):
   {R} .maptog:checked ~ .mapbody {{ display: block; }}
 }}
 @media (max-width: 680px) {{ {R} .basics.two {{ grid-template-columns: minmax(0, 1fr); }} {R} .maphead span {{ display: none; }} }}
-/* ---- autumn leaves forecast ---- */
-{R} {{ --leaf: #D9483B; --leaf2: #3F6FB0; --leaftint: #FBE1DA; --stay: rgba(247, 178, 103, .26); }}
-{R} .i-leaf {{ -webkit-mask: url("{LEAF_URI}") center / contain no-repeat; mask: url("{LEAF_URI}") center / contain no-repeat; }}
-{R} .leaves {{ margin-top: 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: 20px 22px;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 16px 30px; scroll-margin-top: 110px; }}
-{R} .lvjp {{ font-family: var(--jpf); font-weight: 900; font-size: 13px; color: var(--leaf); letter-spacing: .1em; }}
-{R} .leaves h2 {{ font-size: 22px; margin-top: 2px; }}
-{R} .lvverdict {{ margin: 8px 0 0; font-size: 15.5px; font-weight: 700; color: var(--ink); }}
-{R} .lvnote, {R} .lvsrc {{ margin: 10px 0 0; font-size: 13px; color: var(--muted); }}
-{R} .lvsrc a {{ color: var(--soft); text-decoration: underline; text-underline-offset: 2px; }}
-{R} .lvchart {{ --lw: 190px; position: relative; }}
-{R} .lvhead, {R} .lvrow, {R} .lvaxis {{ display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); gap: 12px; }}
-{R} .lvtrack {{ position: relative; }}
-{R} .lvbands {{ position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + 12px); right: 0; pointer-events: none; }}
-{R} .lvgrid {{ position: absolute; top: 30px; bottom: 18px; width: 0; border-left: 1px dashed var(--line); }}
-{R} .lvband {{ position: absolute; top: 0; bottom: 18px; background: var(--stay); border-radius: 6px; }}
-{R} .lvhead {{ height: 30px; }}
-{R} .lvbl {{ position: absolute; transform: translateX(-50%); font-size: 11.5px; font-weight: 800; color: var(--soft); white-space: nowrap; line-height: 14px; }}
-{R} .lvrow {{ position: relative; padding: 5px 0; border-radius: 8px; outline: none; }}
-{R} .lvrow:hover, {R} .lvrow:focus-visible {{ background: color-mix(in srgb, var(--chip) 60%, transparent); }}
-{R} .lvrow:focus-visible {{ box-shadow: 0 0 0 2px var(--sun); }}
-{R} .lvname {{ min-width: 0; padding-left: 4px; }}
-{R} .lvname b {{ display: block; font-size: 13.5px; line-height: 1.2; color: var(--ink); }}
-{R} .lvname small {{ display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.25; margin-top: 1px; }}
-{R} .lvbar {{ position: absolute; top: 50%; height: 10px; margin-top: -9px; border-radius: 4px; background: var(--leaf); min-width: 4px; }}
-{R} .lvtk {{ position: absolute; top: 50%; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--leaf2); min-width: 4px; }}
-{R} .lvrow:not(:has(.lvbar)) .lvtk {{ margin-top: -2px; }}
-{R} .sw-tk {{ background: var(--leaf2); height: 4px; border-radius: 2px; }}
-{R} .lvname .lvlink {{ font-weight: 600; font-style: italic; }}
-{R} .lvbar.off, {R} .sw-off {{ background: repeating-linear-gradient(135deg, var(--leaf) 0 3px, color-mix(in srgb, var(--leaf) 30%, transparent) 3px 6px); }}
-{R} .lvtip {{ display: none; position: absolute; right: 0; bottom: calc(50% + 10px); z-index: 3; width: max-content; max-width: min(280px, 100%);
-  background: var(--dark); color: var(--onDark); font-size: 12.5px; font-weight: 700; line-height: 1.35; padding: 7px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }}
-{R} .lvrow:hover .lvtip, {R} .lvrow:focus .lvtip {{ display: block; }}
-{R} .lvaxis {{ height: 18px; }}
-{R} .lvaxis .lvtrack span {{ position: absolute; top: 3px; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }}
-{R} .lvlegend {{ display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--soft); }}
-{R} .lvlegend span {{ display: inline-flex; align-items: center; gap: 6px; }}
-{R} .sw {{ display: inline-block; width: 18px; height: 10px; border-radius: 4px; flex: none; }}
-{R} .sw-bar {{ background: var(--leaf); }}
-{R} .sw-stay {{ background: var(--stay); height: 14px; border-radius: 3px; }}
-{R} .lvcard {{ display: flex; gap: 7px; align-items: flex-start; margin: 8px 0 0; font-size: 13.5px; color: var(--soft); }}
-{R} .lvcard .bi {{ color: var(--leaf); margin-top: 2px; }}
-{R} .lvt {{ font-weight: 700; }}
-{R} .lvb {{ display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 99px; margin: 4px 4px 0 0;
-  background: var(--chip); color: var(--soft); white-space: nowrap; }}
-{R} .lvb.peak {{ background: var(--leaftint); color: var(--ink); }}
-{R} .lvb.peak::before {{ content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); }}
-{R} .lvb.late {{ background: transparent; border: 1px dashed var(--muted); padding: 0 7px; }}
-@media (max-width: 860px) {{ {R} .leaves {{ grid-template-columns: minmax(0, 1fr); }} }}
-@media (max-width: 680px) {{ {R} .leaves {{ padding: 16px 14px; }} {R} .lvchart {{ --lw: 118px; }} {R} .lvhead, {R} .lvrow, {R} .lvaxis {{ gap: 8px; }}
-  {R} .lvbands {{ left: calc(var(--lw) + 8px); }} {R} .lvname b {{ font-size: 12.5px; }} {R} .lvname small {{ font-size: 11px; }} {R} .lvaxis .lvtrack span {{ font-size: 10.5px; }} }}
-/* ---- reservations ---- */
-{R} {{ --booked: #2F8A57; --bookedtint: #E2F3E8; }}
 {R} .i-check {{ -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat; }}
-{R} .card.booked {{ border-color: var(--booked); box-shadow: 0 0 0 1.5px var(--booked) inset; }}
-{R} .bookd {{ display: flex; align-items: center; gap: 6px; margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--bookedtint); color: var(--ink); font-size: 13.5px; font-weight: 700; }}
-{R} .bookd b {{ font-weight: 800; }}
-{R} .bookd .bi, {R} .resv .bi {{ color: var(--booked); }}
-{R} .resv {{ margin-top: 14px; background: var(--surface); border: 1.5px solid var(--booked); border-radius: var(--r); padding: 14px 18px; }}
-{R} .resv h2 {{ font-size: 19px; }}
-{R} .resv ul {{ list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }}
-{R} .resv a {{ display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: var(--bookedtint); color: var(--ink); text-decoration: none; font-size: 14px; }}
-{R} .resv a:hover {{ box-shadow: 0 0 0 1.5px var(--booked) inset; }}
 /* ---- our photos ---- */
 {R} .card.hasph {{ flex-wrap: wrap; align-content: flex-start; }}
 {R} .card .ph {{ flex: 1 0 100%; display: block; position: relative; margin: -16px -16px 2px -14px; border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 0 0; overflow: hidden; background: var(--chip); }}
@@ -711,7 +508,7 @@ def render(lang):
 @media (max-width: 680px) {{ {R} .vid img {{ width: 112px; }} }}
 {R} .phbox p {{ position: relative; margin: 0; color: #F4E8DA; font-size: 13.5px; font-weight: 700; text-align: center; }}
 {R} .phbox p a {{ color: #F4E8DA; text-decoration: underline; text-underline-offset: 3px; }}
-{R} .hero-nara {{ background: linear-gradient(170deg, #FFF0DE, #F9D3B6 60%, #F3BC9C); border: 2px dashed #E0B892; }}
+{R} .hero-nara {{ background: linear-gradient(170deg, #FFF0DE, #F9D3B6 60%, #F3BC9C); }}
 {chr(10).join(city_switch)}
 {chr(10).join(city_css)}
 '''
@@ -720,7 +517,7 @@ def render(lang):
     base = styles.scoped_css().replace(":where(h1,", ":where(form, h1,")
     css = fonts_import + base + EXTRA
     log = "\n".join(f"  v{v} ({dt}): {txt}" for v, dt, txt in CHANGELOG)
-    snippet = f'''<!-- Japan trip guide · VERSION {VERSION} · {VDATE}
+    snippet = f'''<!-- Japan guide · VERSION {VERSION} · {VDATE}
   Paste everything into a Squarespace Code Block (HTML mode). No JavaScript needed.
 Changes:
 {log}
@@ -733,19 +530,21 @@ Changes:
     import json as _json
     jpdata = {}
     for c in CITIES:
-        hs = [c["hotel"]] + ([c["hotel2"]] if c.get("hotel2") else [])
+        out = {n for o in c["map"]["outliers"] for n in (o[0] if isinstance(o[0], list) else [o[0]])}
+        mid = [p for p in c["places"] if p[1] not in out] or c["places"]
+        la, lo = (min(p[8] for p in mid) + max(p[8] for p in mid)) / 2, (min(p[9] for p in mid) + max(p[9] for p in mid)) / 2
         jpdata[c["key"]] = {
-            "hotels": [{"name": (c["hotel_name"] if i == 0 else c["hotel2_name"]), "lat": h["lat"], "lon": h["lon"], "url": h["maps"]} for i, h in enumerate(hs)],
+            "home": {"name": c["name"], "lat": round(la, 5), "lon": round(lo, 5), "url": f"https://www.google.com/maps/search/?api=1&query={c['name']}+Japan"},
             "places": {str(i + 1): {"name": p[1], "lat": p[8], "lon": p[9], "url": p[6]} for i, p in enumerate(c["places"])},
         }
     DARK = ("--bg: #1C1613; --surface: #28201C; --surface2: #221B17; --ink: #F4E8DA; --soft: #E2CDB8; --muted: #B29D8D; "
             "--line: #3B302A; --chip: #362B25; --accent: #F07261; --dark: #F4E8DA; --onDark: #2A211C; --hero1: #3B2A2B; --hero2: #5E3B34; "
-            "--mapgrid: #3E3330; --maplbl: #8C7869; --day: #4A3229; --leaf: #E8604E; --leaf2: #6A96DA; --leaftint: #4A2A24; --booked: #5DBB84; --bookedtint: #1F3A2A; --stay: rgba(247, 178, 103, .13); color-scheme: dark;")
+            "--mapgrid: #3E3330; --maplbl: #8C7869; --day: #4A3229; color-scheme: dark;")
     HEROES = (".hero-shirahama {{ background: linear-gradient(170deg, #3A2A30, #5B3A3A 60%, #6A4038); }} "
               ".hero-kyoto {{ background: linear-gradient(170deg, #3B2A2B, #5E3934 60%, #6E3F35); }} "
               ".hero-shiga {{ background: linear-gradient(170deg, #2F2E26, #4A3F30 60%, #5A4733); }} "
-              ".hero-wakayama {{ background: linear-gradient(170deg, #3A2E2A, #5A4234 60%, #684A38); border-color: #8A6A50; }} "
-              ".hero-nara {{ background: linear-gradient(170deg, #3A2B2C, #5A3D36 60%, #6A4539); border-color: #8A6A50; }}").replace("{{", "{").replace("}}", "}")
+              ".hero-wakayama {{ background: linear-gradient(170deg, #3A2E2A, #5A4234 60%, #684A38); }} "
+              ".hero-nara {{ background: linear-gradient(170deg, #3A2B2C, #5A3D36 60%, #6A4539); }}").replace("{{", "{").replace("}}", "}")
     def dark_block(pre):
         return f"{pre} #jp26 {{ {DARK} }} {pre}, {pre} body {{ background: #1C1613; }} " + " ".join(
             f"{pre} #jp26 {x.strip()}{'' if x.strip().endswith('}') else '}'}" for x in HEROES.split("} ") if x.strip())
@@ -793,9 +592,9 @@ html, body {{ margin: 0; background: #FFF8EE; }}
   const src = (lat, lon, z) => `https://maps.google.com/maps?q=${lat},${lon}&z=${z}&hl=__HL__&output=embed`;
   function show(city, n, scroll) {
     const box = root.querySelector(`.gmap[data-city="${city}"]`); if (!box) return;
-    const d = D[city]; const p = n ? d.places[n] : d.hotels[0]; if (!p) return;
-    box.querySelector("iframe").src = src(p.lat, p.lon, n ? 16 : 14);
-    box.querySelector(".gmap-sel").textContent = n ? `${n} · ${p.name}` : `★ ${p.name}`;
+    const d = D[city]; const p = n ? d.places[n] : d.home; if (!p) return;
+    box.querySelector("iframe").src = src(p.lat, p.lon, n ? 16 : 13);
+    box.querySelector(".gmap-sel").textContent = n ? `${n} · ${p.name}` : p.name;
     box.querySelector(".gmap-open").href = p.url;
     const j = box.querySelector(".gmap-jump");
     if (n) { j.hidden = false; j.href = `#jp-${city}-p-${n}`; } else j.hidden = true;
@@ -824,7 +623,7 @@ html, body {{ margin: 0; background: #FFF8EE; }}
 })();
 """.replace("__DATA__", _json.dumps(jpdata, ensure_ascii=False)).replace("__HL__", L("en", "zh-CN")) \
        .replace("__LABEL__", _json.dumps(L({"auto": "Theme · Auto", "dark": "Theme · Dark", "light": "Theme · Light"}, {"auto": "主题 · 自动", "dark": "主题 · 深色", "light": "主题 · 浅色"}), ensure_ascii=False)) \
-       .replace("__MAPNOTE__", _json.dumps(L("Tap a pin to see it on the Google map below. Distances are straight-line from the starred point.", "点编号可在下面的谷歌地图上查看。距离是从★点算起的直线距离。"), ensure_ascii=False))
+       .replace("__MAPNOTE__", _json.dumps(L("Tap a pin to see it on the Google map below.", "点编号可在下面的谷歌地图上查看。"), ensure_ascii=False))
     switch = L('<a class="langbtn" href="zh.html" hreflang="zh-Hans" lang="zh-Hans" title="中文版">中文</a>', '<a class="langbtn" href="./" hreflang="en" lang="en" title="English version">EN</a>')
     theme = L('<button type="button" class="themebtn" hidden aria-label="Switch light or dark theme">Theme · Auto</button>', '<button type="button" class="themebtn" hidden aria-label="切换浅色或深色主题">主题 · 自动</button>')
     gh_body = re.sub(r'(<div class="tabs" aria-label="[^"]*">.*?</div>)', lambda m: m[1] + switch + theme, snippet, count=1, flags=re.S)
@@ -837,7 +636,7 @@ html, body {{ margin: 0; background: #FFF8EE; }}
 <meta name="bingbot" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="light dark">
-<title>{L("Japan Trip Guide", "日本旅行指南")}</title>
+<title>{L("Japan Guide", "日本指南")}</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -866,7 +665,7 @@ def build():
     pw = lock.password()
     assert pw, "No password: set GUIDE_PASSWORD or write it to source/.guide_password (see source/lock.py)"
     from data import CITIES as _C
-    names = {p[1] for c in _C for p in c["places"]} | {c["hotel_name"] for c in _C} | {c.get("hotel2_name") for c in _C if c.get("hotel2_name")}
+    names = {p[1] for c in _C for p in c["places"]}
     for lang, out, plain in (("en", "index.html", "index-plain.html"), ("zh", "zh.html", "zh-plain.html")):
         snippet, gh_page = render(lang)
         if lang == "en":
@@ -887,7 +686,7 @@ def build():
         open(os.path.join(REPO, out), "w").write(locked)
         print(f"{out} v{VERSION}: {len(gh_page):,} characters, {len(locked):,} once locked")
         if lang == "en": print(f"squarespace variant: {len(snippet):,} characters (Squarespace Code Block limit is about 300,000)")
-    I.set_lang("en"); LV.LANG = "en"
+    I.set_lang("en")
 
 
 if __name__ == "__main__":
